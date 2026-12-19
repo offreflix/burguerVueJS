@@ -2,7 +2,7 @@
     <div>
         <Message :msg="msg" v-show="msg" />
         <div>
-            <form class="burgerForm" @submit="createBurger">
+            <form class="burgerForm" @submit.prevent="createBurger">
                 <div class="inputContainer">
                     <label for="name">Nome do Cliente:</label>
                     <input type="text" id="name" name="name" v-model="name" placeholder="Digite o seu nome">
@@ -37,52 +37,38 @@
 </template>
 <script setup>
 import { ref, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
 import Message from './Message.vue'
+import { useIngredientsStore } from '@/stores/ingredients'
+import { useBurgersStore } from '@/stores/burgers'
+import { useMessageStore } from '@/stores/message'
 
-const breads = ref(null)
-const meats = ref(null)
-const optionalsData = ref(null)
-const name = ref(null)
-const bread = ref(null)
-const meat = ref(null)
+const ingredients = useIngredientsStore()
+const { breads, meats, optionals: optionalsData } = storeToRefs(ingredients)
+const burgers = useBurgersStore()
+const { text: msg } = storeToRefs(useMessageStore())
+
+const name = ref('')
+const bread = ref('')
+const meat = ref('')
 const optionals = ref([])
-const msg = ref('')
 
-async function getIngredients() {
-  const req = await fetch('http://localhost:3000/ingredients')
-  const data = await req.json()
-  breads.value = data.breads
-  meats.value = data.meats
-  optionalsData.value = data.optionals
-}
-
-async function createBurger(e) {
-  e.preventDefault()
-  const data = {
+async function createBurger() {
+  const ok = await burgers.createBurger({
     name: name.value,
     meat: meat.value,
     bread: bread.value,
-    optionals: Array.from(optionals.value),
-    status: 'Solicitado',
-  }
-  const req = await fetch('http://localhost:3000/burgers', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    optionals: [...optionals.value],
   })
-  const res = await req.json()
-  // System Message
-  msg.value = `Pedido N.º${res.id} realizado com sucesso`
-  // Clear Message
-  setTimeout(() => (msg.value = ''), 3000)
-  // Clear the form
-  name.value = ''
-  meat.value = ''
-  bread.value = ''
-  optionals.value = []
+  if (ok) {
+    name.value = ''
+    meat.value = ''
+    bread.value = ''
+    optionals.value = []
+  }
 }
 
-onMounted(getIngredients)
+onMounted(ingredients.fetchIngredients)
 </script>
 <style scoped>
 .burgerForm {

@@ -31,7 +31,7 @@
                             {{ s.type }}
                         </option>
                     </select>
-                    <button class="deleteBtn" @click="deleteBurger(burger.id)">
+                    <button class="deleteBtn" @click="store.removeBurger(burger.id)">
                         Cancelar
                     </button>
                 </div>
@@ -40,43 +40,27 @@
     </div>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
 import Message from './Message.vue'
+import { useIngredientsStore } from '@/stores/ingredients'
+import { useBurgersStore } from '@/stores/burgers'
+import { useMessageStore } from '@/stores/message'
 
-const burgers = ref(null)
-const status = ref([])
-const msg = ref('')
+const { status } = storeToRefs(useIngredientsStore())
+const ingredients = useIngredientsStore()
+const store = useBurgersStore()
+const { burgers } = storeToRefs(store)
+const { text: msg } = storeToRefs(useMessageStore())
 
-async function getStatus() {
-  const req = await fetch('http://localhost:3000/status')
-  status.value = await req.json()
+function updateBurger(event, id) {
+  store.updateStatus(id, event.target.value)
 }
 
-async function getRequests() {
-  const req = await fetch('http://localhost:3000/burgers')
-  burgers.value = await req.json()
-  getStatus()
-}
-
-async function deleteBurger(id) {
-  await fetch(`http://localhost:3000/burgers/${id}`, { method: 'DELETE' })
-  msg.value = 'Pedido removido com sucesso'
-  setTimeout(() => (msg.value = ''), 3000)
-  getRequests()
-}
-
-async function updateBurger(event, id) {
-  const req = await fetch(`http://localhost:3000/burgers/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: event.target.value }),
-  })
-  const res = await req.json()
-  msg.value = `O pedido N.º${res.id} foi atualizado para ${res.status}`
-  setTimeout(() => (msg.value = ''), 1500)
-}
-
-onMounted(getRequests)
+onMounted(() => {
+  store.fetchBurgers()
+  ingredients.fetchStatus()
+})
 </script>
 <style scoped>
 .burgerTable {
