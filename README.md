@@ -1,19 +1,16 @@
-# burguer
+# Make Your Burger
 
-## Project setup
+App de pedidos de hambúrguer em Vue 3 (`<script setup>`) + Vite, com json-server como API fake.
+
+## Como rodar
 ```
 yarn install
+yarn backend   # API em http://localhost:3000
+yarn dev       # app em http://localhost:5173
 ```
 
-### Compiles and hot-reloads for development
-```
-yarn serve
-```
-
-### Compiles and minifies for production
+## Build de produção
 ```
 yarn build
+yarn preview
 ```
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).

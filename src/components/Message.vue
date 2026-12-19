@@ -4,13 +4,10 @@
     </div>
 </template>
 
-<script>
-export default {
-    name: "Message",
-    props: {
-        msg: String
-    }
-}
+<script setup>
+defineProps({
+  msg: String,
+})
 </script>
 
 <style scoped>

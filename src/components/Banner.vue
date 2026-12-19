@@ -3,14 +3,11 @@
         <h1>Make Your Burger</h1>
     </div>
 </template>
-<script>
-export default {
-    name: "Banner"
-}
+<script setup>
 </script>
 <style scoped>
 .mainBanner {
-    background-image: url('../../public/img/burger.jpg');
+    background-image: url('/img/burger.jpg');
     background-position: 0 -250px;
     background-size: cover;
     height: 500px;

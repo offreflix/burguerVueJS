@@ -39,71 +39,44 @@
         </div>
     </div>
 </template>
-<script>
-import Message from './Message.vue';
-export default {
-    name: 'Dashboard',
-    data() {
-        return {
-            burgers: null,
-            burgerId: null,
-            status: [],
-            msg: '',
-        };
-    },
-    components: { Message },
-    methods: {
-        async getRequests() {
-            const req = await fetch('http://localhost:3000/burgers');
-            const data = await req.json();
-            this.burgers = data;
-            // Get Status
-            this.getStatus();
-        },
-        async getStatus() {
-            const req = await fetch('http://localhost:3000/status');
-            const data = await req.json();
-            this.status = data;
-        },
-        async deleteBurger(id) {
-            const req = await fetch(`http://localhost:3000/burgers/${id}`, {
-                method: 'DELETE',
-            });
-            const res = await req.json();
+<script setup>
+import { ref, onMounted } from 'vue'
+import Message from './Message.vue'
 
-            // System Message
+const burgers = ref(null)
+const status = ref([])
+const msg = ref('')
 
-            this.msg = `Pedido removido com sucesso`
-            // Clear Message
+async function getStatus() {
+  const req = await fetch('http://localhost:3000/status')
+  status.value = await req.json()
+}
 
-            setTimeout(() =>
-                this.msg = "", 3000)
+async function getRequests() {
+  const req = await fetch('http://localhost:3000/burgers')
+  burgers.value = await req.json()
+  getStatus()
+}
 
-            this.getRequests();
-        },
-        async updateBurger(event, id) {
-            const option = event.target.value;
-            const dataJson = JSON.stringify({ status: option });
-            const req = await fetch(`http://localhost:3000/burgers/${id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: dataJson,
-            });
-            const res = await req.json();
+async function deleteBurger(id) {
+  await fetch(`http://localhost:3000/burgers/${id}`, { method: 'DELETE' })
+  msg.value = 'Pedido removido com sucesso'
+  setTimeout(() => (msg.value = ''), 3000)
+  getRequests()
+}
 
-            // System Message
+async function updateBurger(event, id) {
+  const req = await fetch(`http://localhost:3000/burgers/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: event.target.value }),
+  })
+  const res = await req.json()
+  msg.value = `O pedido N.º${res.id} foi atualizado para ${res.status}`
+  setTimeout(() => (msg.value = ''), 1500)
+}
 
-            this.msg = `O pedido N.º${res.id} foi atualizado para ${res.status}`
-            // Clear Message
-            setTimeout(() =>
-                this.msg = "", 1500)
-
-        },
-    },
-    mounted() {
-        this.getRequests();
-    },
-};
+onMounted(getRequests)
 </script>
 <style scoped>
 .burgerTable {

@@ -35,64 +35,54 @@
         </div>
     </div>
 </template>
-<script>
-import Message from "./Message.vue";
-export default {
-    name: "BurgerForm",
-    components: { Message },
-    data() {
-        return {
-            breads: null,
-            meats: null,
-            optionalsData: null,
-            name: null,
-            bread: null,
-            meat: null,
-            optionals: [],
-            msg: ""
-        };
-    },
-    methods: {
-        async getIngredients() {
-            const req = await fetch("http://localhost:3000/ingredients");
-            const data = await req.json();
-            this.breads = data.breads;
-            this.meats = data.meats;
-            this.optionalsData = data.optionals;
-        },
-        async createBurger(e) {
-            e.preventDefault();
-            const data = {
-                name: this.name,
-                meat: this.meat,
-                bread: this.bread,
-                optionals: Array.from(this.optionals),
-                status: "Solicitado"
-            };
-            const dataJson = JSON.stringify(data);
-            const req = await fetch("http://localhost:3000/burgers", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: dataJson
-            });
-            const res = await req.json();
-            // System Message
-            this.msg = `Pedido N.º${res.id} realizado com sucesso`
-            // Clear Message
-            setTimeout(() =>
-                this.msg = "", 3000)
-            // Clear the form 
-            this.name = "";
-            this.meat = "";
-            this.bread = "";
-            this.optionals = [];
-        }
-    },
-    mounted() {
-        this.getIngredients();
-    }
+<script setup>
+import { ref, onMounted } from 'vue'
+import Message from './Message.vue'
+
+const breads = ref(null)
+const meats = ref(null)
+const optionalsData = ref(null)
+const name = ref(null)
+const bread = ref(null)
+const meat = ref(null)
+const optionals = ref([])
+const msg = ref('')
+
+async function getIngredients() {
+  const req = await fetch('http://localhost:3000/ingredients')
+  const data = await req.json()
+  breads.value = data.breads
+  meats.value = data.meats
+  optionalsData.value = data.optionals
 }
 
+async function createBurger(e) {
+  e.preventDefault()
+  const data = {
+    name: name.value,
+    meat: meat.value,
+    bread: bread.value,
+    optionals: Array.from(optionals.value),
+    status: 'Solicitado',
+  }
+  const req = await fetch('http://localhost:3000/burgers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  const res = await req.json()
+  // System Message
+  msg.value = `Pedido N.º${res.id} realizado com sucesso`
+  // Clear Message
+  setTimeout(() => (msg.value = ''), 3000)
+  // Clear the form
+  name.value = ''
+  meat.value = ''
+  bread.value = ''
+  optionals.value = []
+}
+
+onMounted(getIngredients)
 </script>
 <style scoped>
 .burgerForm {

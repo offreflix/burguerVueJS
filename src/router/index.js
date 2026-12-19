@@ -1,5 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router';
-import Home from '../views/Home.vue';
+import { createRouter, createWebHistory } from 'vue-router'
+import Home from '../views/Home.vue'
 
 const routes = [
   {
@@ -10,14 +10,11 @@ const routes = [
   {
     path: '/requests',
     name: 'Requests',
-    component: () =>
-      import(/* webpackChunkName: "requests" */ '../views/Requests.vue'),
+    component: () => import('../views/Requests.vue'),
   },
-];
+]
 
-const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+export default createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-});
-
-export default router;
+})

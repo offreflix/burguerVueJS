@@ -1,26 +1,15 @@
 <template>
-  <Navbar :logo="logoSrc" alt="appName" />
+  <Navbar :logo="logoSrc" :alt="appName" />
   <router-view />
   <Footer />
 </template>
 
-<script>
+<script setup>
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
 
-
-export default {
-  components: {
-    Navbar,
-    Footer
-  },
-  data() {
-    return {
-      logoSrc: "/img/logo.png",
-      app_name: "Make Your Burger"
-    }
-  }
-}
+const logoSrc = '/img/logo.png'
+const appName = 'Make Your Burger'
 </script>
 
 <style>

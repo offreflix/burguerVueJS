@@ -8,11 +8,8 @@
     </nav>
 </template>
 
-<script>
-export default {
-    name: "Navbar",
-    props: ["logo", "alt"]
-}
+<script setup>
+defineProps(['logo', 'alt'])
 </script>
 
 <style scoped>
