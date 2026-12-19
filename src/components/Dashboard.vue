@@ -26,12 +26,11 @@
                 </div>
                 <div>
                     <select name="status" class="status" @change="updateBurger($event, burger.id)">
-                        <option value="">Selecione</option>
                         <option v-for="s in status" :key="s.id" :value="s.type" :selected="burger.status == s.type">
                             {{ s.type }}
                         </option>
                     </select>
-                    <button class="deleteBtn" @click="store.removeBurger(burger.id)">
+                    <button class="deleteBtn" @click="cancelBurger(burger)">
                         Cancelar
                     </button>
                 </div>
@@ -54,7 +53,15 @@ const { burgers } = storeToRefs(store)
 const { text: msg } = storeToRefs(useMessageStore())
 
 function updateBurger(event, id) {
-  store.updateStatus(id, event.target.value)
+  const value = event.target.value
+  if (!value) return
+  store.updateStatus(id, value)
+}
+
+function cancelBurger(burger) {
+  if (window.confirm(`Cancelar o pedido N.º${burger.id} de ${burger.name}?`)) {
+    store.removeBurger(burger.id)
+  }
 }
 
 onMounted(() => {

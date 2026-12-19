@@ -58,11 +58,11 @@
         "type": "Tomate"
       },
       {
-        "id": 4,
+        "id": 5,
         "type": "Cebola roxa"
       },
       {
-        "id": 4,
+        "id": 6,
         "type": "Pepino"
       }
     ]
@@ -83,7 +83,7 @@
   ],
   "burgers": [
     {
-      "name": "João Victor Sabino Souto",
+      "name": "Cliente Exemplo",
       "meat": "Alcatra",
       "bread": "Italiano Branco",
       "optionals": [
@@ -117,7 +117,7 @@
       "id": 9
     },
     {
-      "name": "João Victor Sabino Souto",
+      "name": "Cliente Exemplo",
       "meat": "Alcatra",
       "bread": "Pão Australiano",
       "optionals": [

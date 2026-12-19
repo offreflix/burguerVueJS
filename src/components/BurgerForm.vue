@@ -18,7 +18,7 @@
                     <label for="meat">Escolha o tipo de carne:</label>
                     <select name="meat" id="meat" v-model="meat">
                         <option value=""> Selecione sua carne</option>
-                        <option v-for="meat in meats" :key="meat.type" :value="meat.type">{{ meat.type }}</option>
+                        <option v-for="meat in meats" :key="meat.id" :value="meat.type">{{ meat.type }}</option>
                     </select>
                 </div>
                 <div class="inputContainer optionalContainer">
@@ -28,6 +28,7 @@
                         <span>{{ optional.type }}</span>
                     </div>
                 </div>
+                <p v-if="error" class="formError" role="alert">{{ error }}</p>
                 <div class="inputContainer">
                     <input type="submit" class="submitBtn" value="Criar meu burger!">
                 </div>
@@ -53,9 +54,16 @@ const bread = ref('')
 const meat = ref('')
 const optionals = ref([])
 
+const error = ref('')
+
 async function createBurger() {
+  if (!name.value.trim() || !bread.value || !meat.value) {
+    error.value = 'Preencha o nome, o pão e a carne.'
+    return
+  }
+  error.value = ''
   const ok = await burgers.createBurger({
-    name: name.value,
+    name: name.value.trim(),
     meat: meat.value,
     bread: bread.value,
     optionals: [...optionals.value],
@@ -95,6 +103,15 @@ input,
 select {
     padding: 5px 10px;
     width: 300px;
+}
+
+.formError {
+    color: #842029;
+    background-color: #f8d7da;
+    border: 1px solid #f5c2c7;
+    border-radius: 5px;
+    padding: 8px 10px;
+    margin-bottom: 20px;
 }
 
 .optionalContainer {
