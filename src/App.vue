@@ -1,12 +1,12 @@
 <template>
-  <Navbar :logo="logoSrc" :alt="appName" />
+  <AppNavbar :logo="logoSrc" :alt="appName" />
   <router-view />
-  <Footer />
+  <AppFooter />
 </template>
 
-<script setup>
-import Navbar from './components/Navbar.vue'
-import Footer from './components/Footer.vue'
+<script setup lang="ts">
+import AppNavbar from './components/AppNavbar.vue'
+import AppFooter from './components/AppFooter.vue'
 
 const logoSrc = '/img/logo.png'
 const appName = 'Make Your Burger'
@@ -14,7 +14,7 @@ const appName = 'Make Your Burger'
 
 <style>
 * {
-  font-family: "Helvetica";
+  font-family: 'Helvetica';
   padding: 0;
   margin: 0;
   box-sizing: border-box;

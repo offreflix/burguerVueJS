@@ -1,16 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
+import HomeView from '../views/HomeView.vue'
 
 const routes = [
   {
     path: '/',
     name: 'home',
-    component: Home,
+    component: HomeView,
   },
   {
     path: '/requests',
     name: 'Requests',
-    component: () => import('../views/Requests.vue'),
+    component: () => import('../views/RequestsView.vue'),
   },
 ]
 
