@@ -13,18 +13,18 @@
     </div>
     <div class="burgerTableRows">
       <div v-for="burger in burgers" :key="burger.id" class="burgerTableRow">
-        <div class="orderNumber">{{ burger.id }}</div>
-        <div>{{ burger.name }}</div>
-        <div>{{ burger.bread }}</div>
-        <div>{{ burger.meat }}</div>
-        <div>
+        <div class="orderNumber" data-label="#">{{ burger.id }}</div>
+        <div data-label="Cliente">{{ burger.name }}</div>
+        <div data-label="Pão">{{ burger.bread }}</div>
+        <div data-label="Carne">{{ burger.meat }}</div>
+        <div data-label="Opcionais">
           <ul>
             <li v-for="(optional, index) in burger.optionals" :key="index">
               {{ optional }}
             </li>
           </ul>
         </div>
-        <div>
+        <div class="actions" data-label="Ações">
           <select name="status" class="status" @change="updateBurger($event, burger.id)">
             <option
               v-for="s in status"
@@ -128,5 +128,51 @@ select {
 .deleteBtn:hover {
   background-color: transparent;
   color: #222;
+}
+
+@media (max-width: 700px) {
+  .burgerTableHeading {
+    display: none;
+  }
+
+  .burgerTableRow {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+
+  .burgerTableRow div,
+  .burgerTableRow .orderNumber {
+    width: 100%;
+  }
+
+  .burgerTableRow div::before {
+    content: attr(data-label) ': ';
+    font-weight: bold;
+  }
+
+  .burgerTableRow .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .burgerTableRow .actions::before {
+    width: 100%;
+  }
+
+  .burgerTableRow ul {
+    margin-left: 20px;
+  }
+
+  select {
+    margin-right: 0;
+  }
+
+  .deleteBtn {
+    margin: 0;
+  }
 }
 </style>

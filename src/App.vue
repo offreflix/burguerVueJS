@@ -25,6 +25,12 @@ const appName = 'Make Your Burger'
   min-height: 250px;
 }
 
+@media (max-width: 700px) {
+  .mainContainer {
+    margin: 20px 16px;
+  }
+}
+
 h1 {
   text-align: center;
   font-size: 42px;

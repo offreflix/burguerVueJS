@@ -102,7 +102,7 @@ yarn typecheck   # vue-tsc --build
 
 ## Roadmap
 
-- [ ] Layout responsivo da tabela de Pedidos no mobile (colunas se sobrepõem em telas estreitas, veja screenshot acima).
+- [x] Layout responsivo da tabela de Pedidos no mobile (cartões em telas estreitas).
 - [ ] Testes (unitários com Vitest e e2e com Playwright).
 - [ ] Lint/Prettier e TypeScript.
 - [ ] Acessibilidade (labels, foco, `aria-live` nas mensagens).
