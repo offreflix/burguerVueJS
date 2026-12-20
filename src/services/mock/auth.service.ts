@@ -111,10 +111,14 @@ export function createAuthMock(): AuthService {
     },
 
     async inviteStaff(tenantId, { name, email }) {
+      const mail = email.trim().toLowerCase()
+      if ((await usersCol().list()).some((u) => u.email.toLowerCase() === mail)) {
+        throw new ApiError('Já existe uma conta com este e-mail.', 409, 'CONFLICT')
+      }
       const record = await usersCol().insert({
         tenantId,
-        name,
-        email: email.trim().toLowerCase(),
+        name: name.trim(),
+        email: mail,
         role: 'staff',
         createdAt: new Date().toISOString(),
         password: 'trocar123', // mock: o real envia convite por e-mail

@@ -25,8 +25,14 @@ export interface Payment {
   changeForCents?: Cents
   /** Id no gateway (Mercado Pago, Stripe, ...). */
   providerRef?: string
+  /** Cartão: SOMENTE bandeira e últimos 4 dígitos (nunca número/CVV). */
+  card?: { brand: string; last4: string }
+  /** Chave de idempotência usada na criação. */
+  idempotencyKey?: string
+  failureReason?: string
   createdAt: ISODateTime
   paidAt?: ISODateTime
+  refundedAt?: ISODateTime
 }
 
 export interface CreatePaymentInput {
@@ -36,4 +42,6 @@ export interface CreatePaymentInput {
   changeForCents?: Cents
   /** Cartão: token gerado pelo SDK do gateway (nunca o número do cartão!). */
   cardToken?: string
+  /** Mesma chave => mesma cobrança (evita cobrar duas vezes). Padrão: pedido + método. */
+  idempotencyKey?: string
 }

@@ -7,7 +7,9 @@ import type {
   Category,
   ConsentRecord,
   Coupon,
+  DeliverySettings,
   DeliveryZone,
+  BillingPaymentMethod,
   Invoice,
   Notification,
   Order,
@@ -97,6 +99,11 @@ export const paymentsCol = () =>
 export const zonesCol = () =>
   memo<DeliveryZone>('zones', () => createCollection<DeliveryZone>('zones', { seed: seedZones }))
 
+export const deliverySettingsCol = () =>
+  memo<DeliverySettings>('delivery-settings', () =>
+    createCollection<DeliverySettings>('delivery-settings'),
+  )
+
 export const couponsCol = () =>
   memo<Coupon>('coupons', () => createCollection<Coupon>('coupons', { seed: seedCoupons }))
 
@@ -110,6 +117,11 @@ export const subscriptionsCol = () =>
 
 export const invoicesCol = () =>
   memo<Invoice>('invoices', () => createCollection<Invoice>('invoices', { seed: seedInvoices }))
+
+export const billingPaymentMethodsCol = () =>
+  memo<BillingPaymentMethod>('billing-payment-methods', () =>
+    createCollection<BillingPaymentMethod>('billing-payment-methods'),
+  )
 
 export const notificationsCol = () =>
   memo<Notification>('notifications', () => createCollection<Notification>('notifications'))

@@ -1,4 +1,5 @@
 import { ApiError } from '@/utils/errors'
+import type { Product } from '@/domain'
 import type { MenuService } from '../contracts'
 import { scopeToTenant } from './collection'
 import { categoriesCol, productsCol } from './db'
@@ -12,7 +13,22 @@ const norm = (s: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 
-// TODO(agent-2): menu-admin — validações (preço >= 0, min <= max nos grupos), reordenação, imagens.
+function validateProduct(product: {
+  name?: string
+  priceCents?: number
+  optionGroups?: Product['optionGroups']
+}) {
+  if (!product.name?.trim()) throw new ApiError('Informe o nome do produto.', 422, 'VALIDATION')
+  if (!Number.isInteger(product.priceCents) || (product.priceCents ?? 0) < 0)
+    throw new ApiError('Preço inválido.', 422, 'VALIDATION')
+  for (const g of product.optionGroups ?? []) {
+    if (g.min < 0 || g.max < 1 || g.min > g.max)
+      throw new ApiError(`Grupo "${g.name}": mínimo/máximo inválidos.`, 422, 'VALIDATION')
+    if (g.options.some((o) => o.priceCents < 0))
+      throw new ApiError(`Grupo "${g.name}": preço de opção inválido.`, 422, 'VALIDATION')
+  }
+}
+
 export function createMenuMock(): MenuService {
   return {
     async listCategories(tenantId) {
@@ -20,6 +36,8 @@ export function createMenuMock(): MenuService {
     },
 
     async saveCategory(tenantId, category) {
+      if (!category.name?.trim())
+        throw new ApiError('Informe o nome da categoria.', 422, 'VALIDATION')
       const c = cats(tenantId)
       if (category.id && (await c.get(category.id))) return c.update(category.id, category)
       return c.insert(category)
@@ -47,6 +65,7 @@ export function createMenuMock(): MenuService {
     },
 
     async saveProduct(tenantId, product) {
+      validateProduct(product)
       const p = prods(tenantId)
       if (product.id && (await p.get(product.id))) return p.update(product.id, product)
       return p.insert(product)

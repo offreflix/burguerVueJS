@@ -200,7 +200,7 @@ describe('reports, billing, notificações, consent', () => {
     const o = await s.orders.create(T, orderInput())
     await s.orders.cancel(T, o.id)
     const sum = await s.reports.summary(T, {
-      from: '2000-01-01T00:00:00.000Z',
+      from: new Date(new Date().setHours(0, 0, 0, 0)).toISOString(), // só hoje (o histórico fica de fora)
       to: '2100-01-01T00:00:00.000Z',
     })
     expect(sum.cancelledCount).toBe(1)

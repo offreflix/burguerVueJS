@@ -1,11 +1,18 @@
-import type { DeliveryQuote } from '@/domain'
+import type { DeliveryQuote, DeliverySettings } from '@/domain'
+import { formatBRL } from '@/utils/format'
 import { isValidCEP, onlyDigits } from '@/utils/validation'
 import type { DeliveryService } from '../contracts'
 import { delay, scopeToTenant } from './collection'
-import { zonesCol } from './db'
-import { CEP_DB } from './seed'
+import { deliverySettingsCol, zonesCol } from './db'
+import { CEP_DB, defaultDeliverySettings } from './seed'
 
 const zones = (t: string) => scopeToTenant(zonesCol(), t)
+async function loadSettings(tenantId: string): Promise<DeliverySettings> {
+  const found = deliverySettingsCol()
+    .readAll()
+    .find((s) => s.tenantId === tenantId)
+  return found ?? defaultDeliverySettings(tenantId)
+}
 const norm = (s: string) =>
   s
     .normalize('NFD')
@@ -24,10 +31,20 @@ export function createDeliveryMock(): DeliveryService {
     },
 
     async quote(tenantId, address, subtotalCents) {
+      const settings = await loadSettings(tenantId)
+      if (!settings.deliveryEnabled) {
+        return delay({
+          available: false,
+          feeCents: 0,
+          etaMinutes: 0,
+          reason: 'A loja não está fazendo entregas no momento. Escolha retirada.',
+        })
+      }
       const active = await zones(tenantId).list((z) => z.active)
+      const zip = onlyDigits(address.zip)
       const zone = active.find(
         (z) =>
-          z.zipPrefixes.some((p) => address.zip.startsWith(p)) ||
+          z.zipPrefixes.some((p) => zip.startsWith(p)) ||
           z.neighborhoods.some((n) => norm(n) === norm(address.neighborhood)),
       )
       let quote: DeliveryQuote
@@ -36,22 +53,29 @@ export function createDeliveryMock(): DeliveryService {
           available: false,
           feeCents: 0,
           etaMinutes: 0,
-          reason: 'Não entregamos neste endereço.',
-        }
-      } else if (subtotalCents < zone.minOrderCents) {
-        quote = {
-          available: false,
-          zoneId: zone.id,
-          feeCents: zone.feeCents,
-          etaMinutes: zone.etaMinutes,
-          reason: 'Pedido abaixo do mínimo para esta região.',
+          reason: 'Ainda não entregamos neste endereço. Você pode optar pela retirada na loja.',
         }
       } else {
-        quote = {
-          available: true,
-          zoneId: zone.id,
-          feeCents: zone.feeCents,
-          etaMinutes: zone.etaMinutes,
+        const eta = zone.etaMinutes + settings.prepMinutes
+        const base = { zoneId: zone.id, zoneName: zone.name, minOrderCents: zone.minOrderCents }
+        if (subtotalCents < zone.minOrderCents) {
+          quote = {
+            ...base,
+            available: false,
+            feeCents: zone.feeCents,
+            etaMinutes: eta,
+            reason: `Pedido mínimo para ${zone.name}: faltam ${formatBRL(zone.minOrderCents - subtotalCents)}.`,
+          }
+        } else {
+          const free =
+            settings.freeShippingAboveCents > 0 && subtotalCents >= settings.freeShippingAboveCents
+          quote = {
+            ...base,
+            available: true,
+            feeCents: free ? 0 : zone.feeCents,
+            etaMinutes: eta,
+            freeShipping: free || undefined,
+          }
         }
       }
       return delay(quote)
@@ -66,5 +90,12 @@ export function createDeliveryMock(): DeliveryService {
     },
 
     deleteZone: (tenantId, id) => zones(tenantId).remove(id),
+
+    getSettings: async (tenantId) => delay(await loadSettings(tenantId)),
+
+    async saveSettings(tenantId, settings) {
+      const saved: DeliverySettings = { ...settings, id: tenantId, tenantId }
+      return deliverySettingsCol().upsert(saved)
+    },
   }
 }

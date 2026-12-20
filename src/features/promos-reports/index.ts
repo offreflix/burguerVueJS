@@ -1,8 +1,52 @@
 import { defineFeature } from '../types'
 
-// Feature "promos-reports" (agente 8). Veja README.md desta pasta.
+// Feature "promos-reports": cupons, relatórios e visão geral do dia. Veja README.md.
 export default defineFeature({
   name: 'promos-reports',
-  routes: [],
-  nav: [],
+  routes: [
+    {
+      path: '/admin/overview',
+      name: 'admin-overview',
+      component: () => import('./OverviewView.vue'),
+      meta: { title: 'Visão geral', layout: 'admin', roles: ['owner', 'superadmin'] },
+    },
+    {
+      path: '/admin/coupons',
+      name: 'admin-coupons',
+      component: () => import('./CouponsView.vue'),
+      meta: { title: 'Cupons', layout: 'admin', roles: ['owner', 'superadmin'] },
+    },
+    {
+      path: '/admin/reports',
+      name: 'admin-reports',
+      component: () => import('./ReportsView.vue'),
+      meta: { title: 'Relatórios', layout: 'admin', roles: ['owner', 'superadmin'] },
+    },
+  ],
+  nav: [
+    {
+      area: 'admin',
+      label: 'Visão geral',
+      to: '/admin/overview',
+      icon: 'chart',
+      roles: ['owner', 'superadmin'],
+      order: 1,
+    },
+    {
+      area: 'admin',
+      label: 'Cupons',
+      to: '/admin/coupons',
+      icon: 'ticket',
+      roles: ['owner', 'superadmin'],
+      order: 40,
+    },
+    {
+      area: 'admin',
+      label: 'Relatórios',
+      to: '/admin/reports',
+      icon: 'chart',
+      roles: ['owner', 'superadmin'],
+      order: 41,
+    },
+  ],
 })

@@ -1,14 +1,38 @@
 {
   "name": "Make Your Burger",
   "short_name": "Burger",
-  "description": "Monte o seu hambúrguer do jeito que quiser.",
+  "description": "Cardápio digital e pedidos para hamburguerias.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#432dd7",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "categories": [
+    "food",
+    "business"
+  ],
+  "shortcuts": [
+    {
+      "name": "Início",
+      "url": "/inicio"
+    },
+    {
+      "name": "Painel",
+      "url": "/admin"
+    }
   ]
 }

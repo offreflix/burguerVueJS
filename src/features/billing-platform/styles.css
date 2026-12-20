@@ -1,0 +1,166 @@
+/* Estilos compartilhados da feature billing-platform (prefixo .bp-, usa tokens globais). */
+.bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+.bp-page h1 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  margin: 0;
+}
+.bp-page h2 {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  margin: 0;
+}
+.bp-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.bp-muted {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.bp-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.bp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.bp-spread {
+  justify-content: space-between;
+}
+.bp-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+.bp-kpi {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+.bp-table-wrap {
+  overflow-x: auto;
+}
+.bp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.bp-table th,
+.bp-table td {
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.bp-table th {
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bp-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.bp-error {
+  color: var(--destructive);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.bp-notice {
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--muted);
+}
+.bp-notice.warn {
+  border-color: var(--warning);
+}
+.bp-notice.danger {
+  border-color: var(--destructive);
+}
+.bp-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+}
+.bp-list li::before {
+  content: '✓';
+  color: var(--success);
+  margin-right: 0.5rem;
+  font-weight: 700;
+}
+.bp-seg {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--muted);
+  gap: 0.25rem;
+}
+.bp-seg button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.375rem 1rem;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+.bp-seg button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.bp-seg button:focus-visible,
+.bp-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.bp-link {
+  color: var(--primary);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.bp-select {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: inherit;
+}
+.bp-select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}

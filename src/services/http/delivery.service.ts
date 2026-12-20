@@ -8,6 +8,8 @@ export function createDeliveryHttp(_client?: HttpClient): DeliveryService {
     quote: 'POST /tenants/:tenantId/delivery/quote',
     listZones: 'GET /tenants/:tenantId/delivery/zones',
     saveZone: 'POST|PUT /tenants/:tenantId/delivery/zones[/:id]',
+    getSettings: 'GET /tenants/:tenantId/delivery/settings',
+    saveSettings: 'PUT /tenants/:tenantId/delivery/settings',
     deleteZone: 'DELETE /tenants/:tenantId/delivery/zones/:id',
   })
 }

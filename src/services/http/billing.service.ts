@@ -11,5 +11,10 @@ export function createBillingHttp(_client?: HttpClient): BillingService {
     changePlan: 'PUT /tenants/:tenantId/subscription (checkout do provedor)',
     cancel: 'POST /tenants/:tenantId/subscription/cancel',
     listInvoices: 'GET /tenants/:tenantId/invoices',
+    startTrial: 'POST /tenants/:tenantId/subscription/trial',
+    resume: 'POST /tenants/:tenantId/subscription/resume',
+    payInvoice: 'POST /tenants/:tenantId/invoices/:invoiceId/pay (checkout/boleto/pix do provedor)',
+    getPaymentMethod: 'GET /tenants/:tenantId/payment-method',
+    setPaymentMethod: 'PUT /tenants/:tenantId/payment-method (token do provedor, nunca o cartão)',
   })
 }

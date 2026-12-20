@@ -1,16 +1,23 @@
 <template>
   <a href="#conteudo" class="skipLink" @click.prevent="focusMain">Pular para o conteúdo</a>
-  <component :is="layout">
-    <router-view />
-  </component>
+  <ErrorBoundary>
+    <component :is="layout">
+      <router-view />
+    </component>
+  </ErrorBoundary>
+  <ConsentBanner />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { layouts } from './layouts'
+import ErrorBoundary from './features/launch/components/ErrorBoundary.vue'
+import { useAuthAccountStore } from './features/auth/stores/authAccount'
+import ConsentBanner from './features/launch/components/ConsentBanner.vue'
 
 const route = useRoute()
+useAuthAccountStore().startExpiryWatch()
 const layout = computed(() => layouts[route.meta.layout ?? 'default'] ?? layouts.default)
 
 function focusMain() {

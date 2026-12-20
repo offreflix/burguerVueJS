@@ -15,14 +15,18 @@ import type {
   ConsentKind,
   ConsentRecord,
   Coupon,
+  CouponContext,
   CouponValidation,
   CreateOrderInput,
   CreatePaymentInput,
   CreateTenantInput,
   DateRange,
   DeliveryQuote,
+  DeliverySettings,
   DeliveryZone,
   Id,
+  BillingInterval,
+  BillingPaymentMethod,
   Invoice,
   NewNotification,
   Notification,
@@ -116,6 +120,8 @@ export interface PaymentService {
   create(tenantId: Id, input: CreatePaymentInput): Promise<Payment>
   get(tenantId: Id, id: Id): Promise<Payment | null>
   getByOrder(tenantId: Id, orderId: Id): Promise<Payment | null>
+  /** Admin: lista os pagamentos da loja (mais recentes primeiro). GET /tenants/:t/payments */
+  list?(tenantId: Id): Promise<Payment[]>
   refund(tenantId: Id, id: Id): Promise<Payment>
   /** Notifica mudança de status (webhook/polling no backend real). */
   subscribe(tenantId: Id, paymentId: Id, cb: (payment: Payment) => void): Unsubscribe
@@ -136,6 +142,12 @@ export interface DeliveryService {
   listZones(tenantId: Id): Promise<DeliveryZone[]>
   saveZone(tenantId: Id, zone: Draft<DeliveryZone, 'tenantId'>): Promise<DeliveryZone>
   deleteZone(tenantId: Id, id: Id): Promise<void>
+  /** Configurações de retirada/frete grátis/preparo (padrão se ainda não salvas). */
+  getSettings(tenantId: Id): Promise<DeliverySettings>
+  saveSettings(
+    tenantId: Id,
+    settings: Omit<DeliverySettings, 'id' | 'tenantId'>,
+  ): Promise<DeliverySettings>
 }
 
 // ---------------------------------------------------------------- Coupons
@@ -143,9 +155,15 @@ export interface CouponService {
   list(tenantId: Id): Promise<Coupon[]>
   save(tenantId: Id, coupon: Draft<Coupon, 'tenantId' | 'usedCount'>): Promise<Coupon>
   remove(tenantId: Id, id: Id): Promise<void>
-  validate(tenantId: Id, code: string, subtotalCents: number): Promise<CouponValidation>
-  /** Marca uso (chamar ao confirmar o pedido). */
-  redeem(tenantId: Id, code: string): Promise<void>
+  /** `ctx` é opcional (aditivo): cliente, tipo de entrega, subtotais por categoria etc. */
+  validate(
+    tenantId: Id,
+    code: string,
+    subtotalCents: number,
+    ctx?: CouponContext,
+  ): Promise<CouponValidation>
+  /** Marca uso (chamar ao confirmar o pedido). `customerKey` alimenta o limite por cliente. */
+  redeem(tenantId: Id, code: string, customerKey?: string): Promise<void>
 }
 
 // ---------------------------------------------------------------- Reports
@@ -162,9 +180,21 @@ export interface BillingService {
   getSubscription(tenantId: Id): Promise<Subscription | null>
   /** Superadmin. */
   listSubscriptions(): Promise<Subscription[]>
-  changePlan(tenantId: Id, planId: Id): Promise<Subscription>
+  changePlan(tenantId: Id, planId: Id, interval?: BillingInterval): Promise<Subscription>
   cancel(tenantId: Id): Promise<Subscription>
   listInvoices(tenantId: Id): Promise<Invoice[]>
+  /** Inicia o período de teste (14 dias por padrão) no plano indicado. */
+  startTrial(tenantId: Id, planId: Id, days?: number): Promise<Subscription>
+  /** Desfaz o cancelamento agendado. */
+  resume(tenantId: Id): Promise<Subscription>
+  /** SIMULADO no mock; no real, o pagamento confirma por webhook do provedor. */
+  payInvoice(tenantId: Id, invoiceId: Id): Promise<Invoice>
+  getPaymentMethod(tenantId: Id): Promise<BillingPaymentMethod | null>
+  /** Recebe só dados não sensíveis (nunca número completo/CVV). */
+  setPaymentMethod(
+    tenantId: Id,
+    input: Omit<BillingPaymentMethod, 'id' | 'tenantId'>,
+  ): Promise<BillingPaymentMethod>
 }
 
 // ---------------------------------------------------------------- Notifications

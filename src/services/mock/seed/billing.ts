@@ -9,7 +9,8 @@ export function seedPlans(): Plan[] {
       priceCents: 0,
       interval: 'month',
       active: true,
-      features: ['Cardápio digital', 'Até 30 produtos', '100 pedidos/mês'],
+      description: 'Para começar a vender hoje, sem custo.',
+      features: ['Cardápio digital', 'Até 30 produtos', '100 pedidos/mês', '1 usuário'],
       limits: { products: 30, ordersPerMonth: 100, staff: 1 },
     },
     {
@@ -18,7 +19,16 @@ export function seedPlans(): Plan[] {
       priceCents: 9900,
       interval: 'month',
       active: true,
-      features: ['Produtos ilimitados', 'Pix e cartão', 'Cupons e relatórios'],
+      description: 'Para lojas em crescimento.',
+      highlighted: true,
+      yearlyPriceCents: 95_040,
+      features: [
+        'Produtos ilimitados',
+        '1.000 pedidos/mês',
+        'Até 5 usuários',
+        'Pix e cartão',
+        'Cupons e relatórios',
+      ],
       limits: { products: null, ordersPerMonth: 1000, staff: 5 },
     },
     {
@@ -27,11 +37,22 @@ export function seedPlans(): Plan[] {
       priceCents: 24900,
       interval: 'month',
       active: true,
-      features: ['Tudo do Pro', 'Multi-usuário ilimitado', 'Suporte prioritário'],
+      description: 'Para operações com alto volume.',
+      yearlyPriceCents: 239_040,
+      features: [
+        'Tudo do Pro',
+        'Pedidos ilimitados',
+        'Usuários ilimitados',
+        'Domínio próprio',
+        'Suporte prioritário',
+      ],
       limits: { products: null, ordersPerMonth: null, staff: null },
     },
   ]
 }
+
+const DAY = 86_400_000
+const at = (days: number) => new Date(Date.now() + days * DAY).toISOString()
 
 export function seedSubscriptions(): Subscription[] {
   return [
@@ -40,22 +61,24 @@ export function seedSubscriptions(): Subscription[] {
       tenantId: DEMO_TENANT_ID,
       planId: PLAN_PRO,
       status: 'active',
-      currentPeriodEnd: '2026-02-01T00:00:00.000Z',
+      interval: 'month',
+      currentPeriodEnd: at(12),
     },
   ]
 }
 
 export function seedInvoices(): Invoice[] {
-  return [
-    {
-      id: 'inv-1',
-      tenantId: DEMO_TENANT_ID,
-      subscriptionId: 'sub-demo',
-      amountCents: 9900,
-      status: 'paid',
-      issuedAt: '2026-01-01T00:00:00.000Z',
-      dueAt: '2026-01-08T00:00:00.000Z',
-      paidAt: '2026-01-02T10:00:00.000Z',
-    },
-  ]
+  const inv = (n: number, daysAgo: number, paid: boolean): Invoice => ({
+    id: `inv-${n}`,
+    number: `2026-${String(n).padStart(4, '0')}`,
+    tenantId: DEMO_TENANT_ID,
+    subscriptionId: 'sub-demo',
+    amountCents: 9900,
+    description: 'Plano Pro — mensal',
+    status: paid ? 'paid' : 'open',
+    issuedAt: at(-daysAgo),
+    dueAt: at(-daysAgo + 7),
+    ...(paid ? { paidAt: at(-daysAgo + 1) } : {}),
+  })
+  return [inv(1, 78, true), inv(2, 48, true), inv(3, 18, true), inv(4, 1, false)]
 }

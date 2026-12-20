@@ -7,6 +7,8 @@ export interface Category {
   /** Ordem de exibição (menor primeiro). */
   order: number
   active: boolean
+  /** Janela diária em que a categoria é vendida (HH:MM). Ausente = o dia todo. */
+  hours?: { from: string; to: string }
 }
 
 /** Opção/adicional dentro de um grupo (ex.: "Bacon" +R$ 4,00). */
@@ -41,6 +43,12 @@ export interface Product {
   optionGroups: OptionGroup[]
   available: boolean
   order: number
+  /** Destaque na vitrine. */
+  featured?: boolean
+  /** Selo "mais vendido". */
+  bestSeller?: boolean
+  /** Produto configurável ("monte seu burger"): pão/carne/opcionais como `optionGroups`. */
+  builder?: boolean
 }
 
 export interface ProductFilter {

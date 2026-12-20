@@ -1,10 +1,15 @@
-# Lançamento e conformidade (`launch`) — agente 10
+# Lançamento e conformidade (`launch`)
 
-**O que implementar:** Landing page do SaaS, onboarding de lojas, termos/privacidade, banner de cookies/consentimento (LGPD), analytics e error reporting, SEO.
+Entregue (mock-first):
 
-**Serviços usados (`src/services/contracts.ts`):** ConsentService, AnalyticsService, ErrorReporter, TenantService
+- **Landing** `/inicio` (hero, benefícios, como funciona, preços via `BillingService`, FAQ, CTA -> `ONBOARDING_PATH` em `constants.ts`).
+- **SEO por rota**: `composables/useHead.ts` (title/description/OG/canonical/robots). Sem JSON-LD (evita script; CSP).
+- **Legal**: `/termos`, `/privacidade`, `/cookies` (textos-modelo em `legal.ts`, marcados "revisar com advogado").
+- **LGPD**: `components/ConsentBanner.vue` + `stores/consent.ts` (ConsentService); `/privacidade/meus-dados` exporta JSON e exclui dados.
+- **PWA**: `public/sw.js` (shell + assets + fallback `offline.html`), registro só em PROD (`pwa/register.ts`).
+- **Observabilidade**: `observability/` — adaptadores Plausible (fetch) e HTTP de erros, analytics condicionado a consentimento,
+  dedupe, captura global (Vue/window/unhandledrejection/router), `ErrorBoundary`, páginas `/erro` e `/offline`.
+  Ligados por `setupObservability` em `src/main.ts`; `ErrorBoundary` e `ConsentBanner` em `src/App.vue`.
+- **E2E**: `e2e/` + `playwright.config.ts` (`yarn build && yarn e2e`; job manual no CI).
 
-**Regras:** trabalhe só nesta pasta (rotas, views, componentes, stores e testes `*.test.ts`).
-Registre rotas/navegação no `index.ts` (manifesto). Use `services` de `@/services/container`, `@/components/ui`
-e `@/utils`. Mude `contracts.ts` ou o mock correspondente (`TODO(agent-10)`) só se estritamente necessário.
-Veja `docs/ARCHITECTURE.md`.
+Docs: `docs/DEPLOY.md`, `docs/BACKEND.md`.

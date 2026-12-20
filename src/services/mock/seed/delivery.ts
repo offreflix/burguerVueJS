@@ -1,4 +1,4 @@
-import type { DeliveryZone } from '@/domain'
+import type { DeliverySettings, DeliveryZone } from '@/domain'
 import { DEMO_TENANT_ID } from './ids'
 
 export function seedZones(): DeliveryZone[] {
@@ -25,6 +25,28 @@ export function seedZones(): DeliveryZone[] {
       etaMinutes: 55,
       active: true,
     },
+    {
+      id: 'zone-outer',
+      tenantId: DEMO_TENANT_ID,
+      name: 'Zona estendida',
+      neighborhoods: ['Moema', 'Itaim Bibi', 'Liberdade'],
+      zipPrefixes: ['04077', '04538', '01503'],
+      feeCents: 1400,
+      minOrderCents: 5000,
+      etaMinutes: 75,
+      active: true,
+    },
+    {
+      id: 'zone-paused',
+      tenantId: DEMO_TENANT_ID,
+      name: 'Zona Leste (pausada)',
+      neighborhoods: ['Tatuapé'],
+      zipPrefixes: ['03308'],
+      feeCents: 1800,
+      minOrderCents: 6000,
+      etaMinutes: 90,
+      active: false,
+    },
   ]
 }
 
@@ -46,10 +68,54 @@ export const CEP_DB: Record<
     city: 'São Paulo',
     state: 'SP',
   },
+  '04077000': {
+    street: 'Avenida Ibirapuera',
+    neighborhood: 'Moema',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+  '04538132': {
+    street: 'Avenida Brigadeiro Faria Lima',
+    neighborhood: 'Itaim Bibi',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+  '01503000': {
+    street: 'Rua da Glória',
+    neighborhood: 'Liberdade',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+  '04101300': {
+    street: 'Rua Domingos de Morais',
+    neighborhood: 'Vila Mariana',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+  '01311000': {
+    street: 'Avenida Paulista',
+    neighborhood: 'Bela Vista',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+  '03308000': { street: 'Rua Tuiuti', neighborhood: 'Tatuapé', city: 'São Paulo', state: 'SP' },
   '20040020': {
     street: 'Rua da Assembleia',
     neighborhood: 'Centro',
     city: 'Rio de Janeiro',
     state: 'RJ',
   },
+}
+
+/** Padrão de configurações de entrega (usado quando a loja ainda não salvou). */
+export function defaultDeliverySettings(tenantId: string): DeliverySettings {
+  return {
+    id: tenantId,
+    tenantId,
+    pickupEnabled: true,
+    deliveryEnabled: true,
+    pickupAddress: 'Av. Paulista, 1000 - Bela Vista, São Paulo/SP',
+    freeShippingAboveCents: 8000,
+    prepMinutes: 20,
+  }
 }

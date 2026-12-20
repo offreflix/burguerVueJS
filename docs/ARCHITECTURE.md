@@ -59,6 +59,8 @@ const off = services.orders.subscribe(tenantId, (e) => { /* e.type, e.order */ }
 Em testes: `setServices({ orders: fake })` no `beforeEach`, `resetServices()` no `afterEach`; para dados reais do mock
 chame `resetMockData()` antes. `useRealtime(load, subscribe)` e `useAsync(fn)` cuidam de loading/erro/limpeza.
 
+> Produção: veja `docs/BACKEND.md` (SQL + RLS + webhooks) e `docs/DEPLOY.md` (Vercel + Supabase + go-live).
+
 ## Plugando o backend (passo a passo)
 
 1. Defina `VITE_API_MODE=http` e `VITE_API_URL=https://api.../v1` (veja `.env.example`).
