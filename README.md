@@ -36,14 +36,19 @@ Aplicação web **100% frontend** para **montar e acompanhar pedidos de hambúrg
 
 ## Stack
 
-| Camada           | Tecnologia                    |
-| ---------------- | ----------------------------- |
-| Framework        | Vue 3 (`<script setup>`)      |
-| Build/dev server | Vite 6 + `@vitejs/plugin-vue` |
-| Estado           | Pinia (setup stores)          |
-| Rotas            | Vue Router 4                  |
-| Persistência     | `localStorage` do navegador   |
-| Gerenciador      | Yarn                          |
+| Camada           | Tecnologia                                                             |
+| ---------------- | ---------------------------------------------------------------------- |
+| Framework        | Vue 3 (`<script setup>`)                                               |
+| Build/dev server | Vite 6 + `@vitejs/plugin-vue`                                          |
+| Estado           | Pinia (setup stores)                                                   |
+| Rotas            | Vue Router 4                                                           |
+| Persistência     | `localStorage` do navegador                                            |
+| Gerenciador      | Yarn                                                                   |
+| Visual           | CSS próprio com tokens oklch, tema claro/escuro e fontes `@fontsource` |
+
+### Visual
+
+O design segue o estilo do sbn-spacestation: tema claro e escuro (alternável no topo, respeita o tema do sistema), cor principal índigo, títulos em Space Grotesk, texto em IBM Plex Sans, rótulos em Geist Mono, fundo com grade de pontos, cartões arredondados com borda de acento, botões em pílula e animações suaves (desligadas com `prefers-reduced-motion`). Os tokens ficam em `src/assets/styles.css`.
 
 ## Arquitetura
 

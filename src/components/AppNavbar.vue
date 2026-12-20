@@ -1,45 +1,139 @@
 <template>
-  <nav class="nav">
-    <router-link to="/" class="logoUrl">
-      <img :src="logo" :alt="alt" class="logo" />
-    </router-link>
-    <router-link to="/">Home</router-link>
-    <router-link to="/requests">Pedidos</router-link>
-  </nav>
+  <header class="nav">
+    <div class="navInner">
+      <router-link to="/" class="brand">
+        <img :src="logo" :alt="alt" class="logo" />
+        <span class="brandName">Make Your Burger</span>
+      </router-link>
+      <nav class="links" aria-label="Principal">
+        <router-link to="/" class="link">Home</router-link>
+        <router-link to="/requests" class="link">Pedidos</router-link>
+      </nav>
+      <button
+        type="button"
+        class="themeBtn"
+        :aria-label="isDark ? 'Ativar tema claro' : 'Ativar tema escuro'"
+        @click="toggle"
+      >
+        <svg v-if="isDark" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+          />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </div>
+  </header>
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '@/composables/useTheme'
+
 defineProps<{ logo: string; alt: string }>()
+const { isDark, toggle } = useTheme()
 </script>
 
 <style scoped>
 .nav {
-  background-color: #222;
-  border-bottom: 4px solid #111;
-  padding: 15px 20px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+  background: color-mix(in oklch, var(--background) 80%, transparent);
+  backdrop-filter: blur(12px);
 }
 
-.nav .logoUrl {
-  margin: auto;
-  margin-left: 0;
+.navInner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-right: auto;
+  color: inherit;
+  text-decoration: none;
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
 }
 
-.nav a {
-  color: #fcba03;
+.brandName {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.links {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.link {
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
   text-decoration: none;
-  margin: 6px;
-  transition: 0.5s;
+  transition:
+    color 0.2s ease-out,
+    background-color 0.2s ease-out;
 }
 
-.nav a:hover {
-  color: #fff;
+.link:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.link.router-link-exact-active {
+  color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+.themeBtn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  transition:
+    color 0.2s ease-out,
+    background-color 0.2s ease-out;
+}
+
+.themeBtn:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.themeBtn svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 480px) {
+  .brandName {
+    display: none;
+  }
 }
 </style>

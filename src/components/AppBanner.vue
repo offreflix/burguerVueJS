@@ -1,25 +1,95 @@
 <template>
-  <div class="mainBanner">
-    <h1>Make Your Burger</h1>
-  </div>
+  <section class="hero">
+    <div class="dot-grid" aria-hidden="true"></div>
+    <div class="heroText enter">
+      <span class="eyebrow">Hamburgueria espacial</span>
+      <h1>Make Your Burger</h1>
+      <p>
+        Escolha o pão, a carne e os opcionais e acompanhe cada pedido da cozinha até a entrega, tudo
+        em um só lugar.
+      </p>
+      <div class="actions">
+        <a href="#montar" class="btn btn-lg">Montar meu burger</a>
+        <router-link to="/requests" class="btn btn-lg ghost">Ver pedidos</router-link>
+      </div>
+    </div>
+    <div class="heroImage card enter">
+      <img src="/img/burger.jpg" alt="Hambúrguer artesanal" />
+      <div class="card-accent" aria-hidden="true"></div>
+    </div>
+  </section>
 </template>
+
 <script setup lang="ts"></script>
+
 <style scoped>
-.mainBanner {
-  background-image: url('/img/burger.jpg');
-  background-position: 0 -250px;
-  background-size: cover;
-  height: 500px;
-  display: flex;
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
-  justify-content: flex-start;
+  gap: 3rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 2rem;
 }
 
-.mainBanner h1 {
-  color: #fff;
-  text-align: center;
-  font-size: 60px;
-  background-color: #222;
-  padding: 20px 40px;
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.heroText h1 {
+  margin: 0;
+  text-align: left;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+  line-height: 1.05;
+  font-weight: 600;
+  color: inherit;
+}
+
+.heroText p {
+  max-width: 32rem;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.btn.ghost:hover {
+  background: var(--muted);
+}
+
+.heroImage {
+  aspect-ratio: 4 / 3;
+}
+
+.heroImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-top: 2.5rem;
+  }
 }
 </style>

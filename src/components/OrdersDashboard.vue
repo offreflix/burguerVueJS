@@ -1,46 +1,64 @@
 <template>
   <div class="burgerTable">
     <AppMessage v-show="msg" :msg="msg" />
-    <div>
-      <div class="burgerTableHeading">
-        <div class="orderId">#:</div>
-        <div>Cliente:</div>
-        <div>Pão:</div>
-        <div>Carne:</div>
-        <div>Opcionais:</div>
-        <div>Ações:</div>
-      </div>
+    <div v-if="burgers.length === 0" class="empty card">
+      <span class="eyebrow">Sem pedidos</span>
+      <p>Nenhum pedido por aqui ainda.</p>
+      <router-link to="/" class="btn">Montar um burger</router-link>
     </div>
-    <div class="burgerTableRows">
-      <div v-for="burger in burgers" :key="burger.id" class="burgerTableRow">
-        <div class="orderNumber" data-label="#">{{ burger.id }}</div>
-        <div data-label="Cliente">{{ burger.name }}</div>
-        <div data-label="Pão">{{ burger.bread }}</div>
-        <div data-label="Carne">{{ burger.meat }}</div>
-        <div data-label="Opcionais">
-          <ul>
-            <li v-for="(optional, index) in burger.optionals" :key="index">
-              {{ optional }}
-            </li>
-          </ul>
-        </div>
-        <div class="actions" data-label="Ações">
-          <select name="status" class="status" @change="updateBurger($event, burger.id)">
-            <option
-              v-for="s in status"
-              :key="s.id"
-              :value="s.type"
-              :selected="burger.status == s.type"
+    <div v-else class="card enter">
+      <div class="card-accent" aria-hidden="true"></div>
+      <div class="burgerTableHeading" aria-hidden="true">
+        <div class="orderId">#</div>
+        <div>Cliente</div>
+        <div>Pão</div>
+        <div>Carne</div>
+        <div>Opcionais</div>
+        <div>Status</div>
+        <div>Ações</div>
+      </div>
+      <div class="burgerTableRows">
+        <div v-for="burger in burgers" :key="burger.id" class="burgerTableRow">
+          <div class="orderNumber" data-label="#">{{ burger.id }}</div>
+          <div class="name" data-label="Cliente">{{ burger.name }}</div>
+          <div data-label="Pão">{{ burger.bread }}</div>
+          <div data-label="Carne">{{ burger.meat }}</div>
+          <div data-label="Opcionais">
+            <ul class="optionalList">
+              <li v-for="(optional, index) in burger.optionals" :key="index">
+                {{ optional }}
+              </li>
+            </ul>
+          </div>
+          <div data-label="Status">
+            <span class="badge" :data-status="burger.status">{{ burger.status }}</span>
+          </div>
+          <div class="actions" data-label="Ações">
+            <select
+              name="status"
+              class="status control"
+              :aria-label="`Status do pedido ${burger.id}`"
+              @change="updateBurger($event, burger.id)"
             >
-              {{ s.type }}
-            </option>
-          </select>
-          <button class="deleteBtn" @click="cancelBurger(burger)">Cancelar</button>
+              <option
+                v-for="s in status"
+                :key="s.id"
+                :value="s.type"
+                :selected="burger.status == s.type"
+              >
+                {{ s.type }}
+              </option>
+            </select>
+            <button class="btn btn-destructive deleteBtn" @click="cancelBurger(burger)">
+              Cancelar
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -73,106 +91,124 @@ onMounted(() => {
   ingredients.fetchStatus()
 })
 </script>
+
 <style scoped>
 .burgerTable {
-  max-width: 1200px;
+  max-width: 72rem;
   margin: 0 auto;
 }
 
 .burgerTableHeading,
-.burgerTableRows,
 .burgerTableRow {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 3rem 1.3fr 1.2fr 0.9fr 1.5fr 7.5rem 15rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem;
 }
 
 .burgerTableHeading {
-  font-weight: bold;
-  padding: 12px;
-  border-bottom: 3px solid #333;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
 }
 
 .burgerTableRow {
-  width: 100%;
-  padding: 12px;
-  border-bottom: 1px solid #ccc;
+  font-size: 0.875rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+  transition: background-color 0.2s ease-out;
 }
 
-.burgerTableHeading div,
-.burgerTableRow div {
-  width: 19%;
+.burgerTableRow:last-child {
+  border-bottom: 0;
 }
 
-.burgerTableHeading .orderId,
-.burgerTableRow .orderNumber {
-  width: 5%;
+.burgerTableRow:hover {
+  background: color-mix(in oklch, var(--muted) 50%, transparent);
 }
 
-select {
-  padding: 12px 6px;
-  margin-right: 12px;
+.orderNumber {
+  font-family: var(--font-mono);
+  color: var(--muted-foreground);
 }
 
-.deleteBtn {
-  background-color: #222;
-  color: #fcba03;
-  font-weight: bold;
-  border: 2px solid #222;
-  padding: 10px;
-  font-size: 16px;
-  margin: 0 auto;
-  cursor: pointer;
-  transition: 0.5s;
+.name {
+  font-weight: 500;
 }
 
-.deleteBtn:hover {
-  background-color: transparent;
-  color: #222;
+.optionalList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
 }
 
-@media (max-width: 700px) {
+.optionalList li {
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions .control {
+  height: 2.25rem;
+  min-width: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 900px) {
   .burgerTableHeading {
     display: none;
   }
 
   .burgerTableRow {
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
   }
 
-  .burgerTableRow div,
-  .burgerTableRow .orderNumber {
-    width: 100%;
+  .burgerTableRow > div::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
   }
 
-  .burgerTableRow div::before {
-    content: attr(data-label) ': ';
-    font-weight: bold;
-  }
-
-  .burgerTableRow .actions {
-    display: flex;
+  .actions {
     flex-wrap: wrap;
-    gap: 8px;
   }
 
-  .burgerTableRow .actions::before {
+  .actions::before {
     width: 100%;
   }
 
-  .burgerTableRow ul {
-    margin-left: 20px;
-  }
-
-  select {
-    margin-right: 0;
-  }
-
-  .deleteBtn {
-    margin: 0;
+  .actions .control {
+    width: auto;
+    flex: 1;
+    min-width: 8rem;
   }
 }
 </style>

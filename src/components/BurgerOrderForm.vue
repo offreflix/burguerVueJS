@@ -1,43 +1,54 @@
 <template>
   <div>
     <AppMessage v-show="msg" :msg="msg" />
-    <div>
-      <form class="burgerForm" @submit.prevent="createBurger">
-        <div class="inputContainer">
-          <label for="name">Nome do Cliente:</label>
-          <input id="name" v-model="name" type="text" name="name" placeholder="Digite o seu nome" />
-        </div>
-        <div class="inputContainer">
-          <label for="bread">Escolha o pão:</label>
-          <select id="bread" v-model="bread" name="bread">
+    <form class="burgerForm card enter" @submit.prevent="createBurger">
+      <div class="card-accent" aria-hidden="true"></div>
+      <div class="field">
+        <label for="name">Nome do cliente</label>
+        <input
+          id="name"
+          v-model="name"
+          class="control"
+          type="text"
+          name="name"
+          placeholder="Digite o seu nome"
+        />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="bread">Pão</label>
+          <select id="bread" v-model="bread" class="control" name="bread">
             <option value="">Selecione o seu pão</option>
             <option v-for="item in breads" :key="item.id" :value="item.type">
               {{ item.type }}
             </option>
           </select>
         </div>
-        <div class="inputContainer">
-          <label for="meat">Escolha o tipo de carne:</label>
-          <select id="meat" v-model="meat" name="meat">
+        <div class="field">
+          <label for="meat">Carne</label>
+          <select id="meat" v-model="meat" class="control" name="meat">
             <option value="">Selecione sua carne</option>
-            <option v-for="item in meats" :key="item.id" :value="item.type">{{ item.type }}</option>
+            <option v-for="item in meats" :key="item.id" :value="item.type">
+              {{ item.type }}
+            </option>
           </select>
         </div>
-        <div class="inputContainer optionalContainer">
-          <label class="optionalTitle" for="optional">Escolha os opcionais:</label>
-          <div v-for="optional in optionalsData" :key="optional.id" class="checkboxContainer">
+      </div>
+      <fieldset class="field optionals">
+        <legend class="field-label">Opcionais</legend>
+        <div class="chips">
+          <label v-for="optional in optionalsData" :key="optional.id" class="chip">
             <input v-model="optionals" type="checkbox" name="optional" :value="optional.type" />
             <span>{{ optional.type }}</span>
-          </div>
+          </label>
         </div>
-        <p v-if="error" class="formError" role="alert">{{ error }}</p>
-        <div class="inputContainer">
-          <input type="submit" class="submitBtn" value="Criar meu burger!" />
-        </div>
-      </form>
-    </div>
+      </fieldset>
+      <p v-if="error" class="formError" role="alert">{{ error }}</p>
+      <input type="submit" class="btn btn-lg submitBtn" value="Criar meu burger!" />
+    </form>
   </div>
 </template>
+
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -80,81 +91,98 @@ async function createBurger() {
 
 onMounted(ingredients.fetchIngredients)
 </script>
+
 <style scoped>
 .burgerForm {
-  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 40rem;
+  padding: 1.75rem;
   margin: 0 auto;
 }
 
-.inputContainer {
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.optionals {
+  border: 0;
+  min-width: 0;
+}
+
+.chips {
   display: flex;
-  flex-direction: column;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-label {
-  font-weight: bold;
-  margin-bottom: 15px;
-  color: #222;
-  padding: 5px 10px;
-  border-left: 4px solid #fcba03;
+.chip {
+  position: relative;
+  display: inline-flex;
 }
 
-input,
-select {
-  padding: 5px 10px;
-  width: 300px;
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: color-mix(in oklch, var(--input) 30%, transparent);
+  transition:
+    color 0.2s ease-out,
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+}
+
+.chip:hover span {
+  color: var(--foreground);
+}
+
+.chip input:checked + span {
+  color: var(--primary);
+  border-color: color-mix(in oklch, var(--primary) 45%, transparent);
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+}
+
+.chip input:focus-visible + span {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
 .formError {
-  color: #842029;
-  background-color: #f8d7da;
-  border: 1px solid #f5c2c7;
-  border-radius: 5px;
-  padding: 8px 10px;
-  margin-bottom: 20px;
-}
-
-.optionalContainer {
-  flex-direction: row;
-  flex-wrap: wrap;
-}
-
-.optionalTitle {
-  width: 100%;
-}
-
-.checkboxContainer {
-  display: flex;
-  align-items: flex-start;
-  width: 50%;
-  margin-bottom: 20px;
-}
-
-.checkboxContainer span,
-.checkboxContainer input {
-  width: auto;
-}
-
-.checkboxContainer span {
-  margin-left: 6px;
-  font-weight: bold;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--destructive);
+  background: color-mix(in oklch, var(--destructive) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--destructive) 30%, transparent);
 }
 
 .submitBtn {
-  background-color: #222;
-  color: #fcba03;
-  font-weight: bold;
-  border: 2px solid #222;
-  padding: 10px;
-  font-size: 16px;
-  margin: 0 auto;
-  cursor: pointer;
-  transition: 0.5s;
+  width: 100%;
+  border: 1px solid transparent;
 }
 
-.submitBtn:hover {
-  background-color: transparent;
-  color: #222;
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .burgerForm {
+    padding: 1.25rem;
+  }
 }
 </style>
