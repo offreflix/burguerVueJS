@@ -1,0 +1,6 @@
+dist
+node_modules
+db
+yarn.lock
+.claude
+docs

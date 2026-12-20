@@ -3,9 +3,9 @@ import { defineStore } from 'pinia'
 
 export const useMessageStore = defineStore('message', () => {
   const text = ref('')
-  let timer = null
+  let timer: ReturnType<typeof setTimeout> | undefined
 
-  function show(msg, duration = 3000) {
+  function show(msg: string, duration = 3000) {
     clearTimeout(timer)
     text.value = msg
     timer = setTimeout(() => (text.value = ''), duration)

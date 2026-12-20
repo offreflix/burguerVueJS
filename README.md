@@ -15,12 +15,14 @@ Aplicação web **100% frontend** para **montar e acompanhar pedidos de hambúrg
 ## Funcionalidades
 
 ### Home (`/`)
+
 - Banner de apresentação.
 - Formulário "Monte seu Burger": nome do cliente, pão, carne e opcionais (checkboxes).
 - Ao enviar, cria o pedido com status inicial `Solicitado` e exibe mensagem com o número do pedido.
 - Validação dos campos obrigatórios e limpeza do formulário após o envio.
 
 ### Pedidos (`/requests`)
+
 - Tabela com todos os pedidos: número, cliente, pão, carne e opcionais.
 - Seletor de **status** por pedido (`Solicitado`, `Em produção`, `Finalizado`).
 - Botão **Cancelar** (remove o pedido, com confirmação).
@@ -34,14 +36,14 @@ Aplicação web **100% frontend** para **montar e acompanhar pedidos de hambúrg
 
 ## Stack
 
-| Camada | Tecnologia |
-| --- | --- |
-| Framework | Vue 3 (`<script setup>`) |
+| Camada           | Tecnologia                    |
+| ---------------- | ----------------------------- |
+| Framework        | Vue 3 (`<script setup>`)      |
 | Build/dev server | Vite 6 + `@vitejs/plugin-vue` |
-| Estado | Pinia (setup stores) |
-| Rotas | Vue Router 4 |
-| Persistência | `localStorage` do navegador |
-| Gerenciador | Yarn |
+| Estado           | Pinia (setup stores)          |
+| Rotas            | Vue Router 4                  |
+| Persistência     | `localStorage` do navegador   |
+| Gerenciador      | Yarn                          |
 
 ## Arquitetura
 
@@ -50,21 +52,21 @@ Aplicação web **100% frontend** para **montar e acompanhar pedidos de hambúrg
 ├── docs/screenshots/       # imagens usadas neste README
 ├── public/                 # arquivos estáticos
 ├── index.html              # entrada do Vite
-├── vite.config.js          # plugin Vue + alias "@" -> src
+├── vite.config.ts          # plugin Vue + alias "@" -> src
 └── src
-    ├── main.js             # cria app, Pinia e router
+    ├── main.ts             # cria app, Pinia e router
     ├── App.vue             # layout: Navbar + router-view + Footer
-    ├── router/index.js     # rotas "/" e "/requests"
+    ├── router/index.ts     # rotas "/" e "/requests"
     ├── views/              # Home.vue, Requests.vue (páginas)
     ├── components/         # Navbar, Banner, Footer, Message, BurgerForm, Dashboard
-    ├── stores/             # burgers.js, ingredients.js, message.js (Pinia)
+    ├── stores/             # burgers.ts, ingredients.ts, message.ts (Pinia)
     ├── data/               # ingredientes, status e pedidos de exemplo (seed)
     └── services/           # acesso aos dados via localStorage (isola a persistência dos componentes)
 ```
 
 Fluxo de dados: **componente → store (Pinia) → service → dados**.
 
-- `src/services/api.js`: único ponto que sabe onde e como os dados são guardados (`localStorage`, chave `burguer:burgers`); stores e componentes não dependem disso. Os pedidos de exemplo vêm de `src/data/seed.js`.
+- `src/services/api.ts`: único ponto que sabe onde e como os dados são guardados (`localStorage`, chave `burguer:burgers`); stores e componentes não dependem disso. Os pedidos de exemplo vêm de `src/data/seed.ts`.
 - `src/stores/`: `ingredients` (pães, carnes, opcionais, status), `burgers` (lista, criar, atualizar status, remover) e `message` (texto de feedback com temporizador).
 - `src/components/`: componentes de apresentação; `BurgerForm` e `Dashboard` consomem as stores.
 
@@ -88,7 +90,15 @@ yarn preview    # serve o build localmente
 
 <!-- TODO(Deploy): instruções de deploy (Vercel) e URL pública -->
 
-<!-- TODO(Lint/TypeScript): scripts de lint/format e migração para TypeScript -->
+## Qualidade de código
+
+```
+yarn lint        # ESLint (flat config, eslint-plugin-vue + typescript-eslint)
+yarn format      # Prettier (escreve as alterações)
+yarn typecheck   # vue-tsc --build
+```
+
+`yarn build` executa o `typecheck` antes do `vite build`. Os tipos de domínio ficam em `src/types`.
 
 ## Roadmap
 

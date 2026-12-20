@@ -1,21 +1,24 @@
 import { ingredients, status, seedBurgers } from '@/data/seed'
+import type { Burger, Ingredients, NewBurger, Status } from '@/types'
 
 // Sem backend: os pedidos ficam salvos no localStorage do navegador.
 const STORAGE_KEY = 'burguer:burgers'
 const LATENCY_MS = 80
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  status: number
+
+  constructor(message: string, status: number) {
     super(message)
     this.name = 'ApiError'
     this.status = status
   }
 }
 
-function load() {
+function load(): Burger[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) return JSON.parse(raw) as Burger[]
   } catch {
     // dados corrompidos: recomeça com os pedidos de exemplo
   }
@@ -23,7 +26,7 @@ function load() {
   return structuredClone(seedBurgers)
 }
 
-function save(burgers) {
+function save(burgers: Burger[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(burgers))
   } catch {
@@ -31,24 +34,24 @@ function save(burgers) {
   }
 }
 
-const delay = (value) =>
+const delay = <T>(value: T): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), LATENCY_MS))
 
 export const api = {
-  getIngredients: () => delay(ingredients),
-  getStatus: () => delay(status),
-  getBurgers: () => delay(load()),
+  getIngredients: (): Promise<Ingredients> => delay(ingredients),
+  getStatus: (): Promise<Status[]> => delay(status),
+  getBurgers: (): Promise<Burger[]> => delay(load()),
 
-  async createBurger(burger) {
+  async createBurger(burger: NewBurger & { status: string }): Promise<Burger> {
     const burgers = load()
     const id = burgers.reduce((max, b) => Math.max(max, b.id), 0) + 1
-    const created = { ...burger, id }
+    const created: Burger = { ...burger, id }
     burgers.push(created)
     save(burgers)
     return delay(created)
   },
 
-  async updateBurgerStatus(id, newStatus) {
+  async updateBurgerStatus(id: number, newStatus: string): Promise<Burger> {
     const burgers = load()
     const burger = burgers.find((b) => b.id === id)
     if (!burger) throw new ApiError(`Pedido N.º${id} não encontrado.`, 404)
@@ -57,7 +60,7 @@ export const api = {
     return delay(burger)
   },
 
-  async deleteBurger(id) {
+  async deleteBurger(id: number): Promise<Record<string, never>> {
     const burgers = load()
     if (!burgers.some((b) => b.id === id)) {
       throw new ApiError(`Pedido N.º${id} não encontrado.`, 404)
