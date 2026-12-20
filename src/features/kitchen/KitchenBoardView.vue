@@ -305,6 +305,29 @@ function clearPrint() {
   align-items: start;
   padding-bottom: 0.5rem;
 }
+@media (max-width: 640px) {
+  .kitchen {
+    padding: 0.5rem 0;
+  }
+  .board {
+    grid-auto-columns: 85vw;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.5rem;
+    overscroll-behavior-x: contain;
+  }
+  .col {
+    scroll-snap-align: center;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs > * {
+    flex: 1;
+  }
+  .cards.grid {
+    grid-template-columns: 1fr;
+  }
+}
 .col {
   background: var(--muted);
   border-radius: var(--radius);

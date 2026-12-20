@@ -17,6 +17,12 @@ export default defineFeature({
       meta: { title: 'Cupons', layout: 'admin', roles: ['owner', 'superadmin'] },
     },
     {
+      path: '/admin/promotions',
+      name: 'admin-promotions',
+      component: () => import('./PromotionsView.vue'),
+      meta: { title: 'Promoções', layout: 'admin', roles: ['owner', 'superadmin'] },
+    },
+    {
       path: '/admin/reports',
       name: 'admin-reports',
       component: () => import('./ReportsView.vue'),
@@ -39,6 +45,14 @@ export default defineFeature({
       icon: 'ticket',
       roles: ['owner', 'superadmin'],
       order: 40,
+    },
+    {
+      area: 'admin',
+      label: 'Promoções',
+      to: '/admin/promotions',
+      icon: 'tag',
+      roles: ['owner', 'superadmin'],
+      order: 42,
     },
     {
       area: 'admin',

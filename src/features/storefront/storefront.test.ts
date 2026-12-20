@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { reactive } from 'vue'
 import type { Product } from '@/domain'
 import { resetMockData } from '@/services/mock'
 import { getOpenStatus } from './lib/hours'
 import { buildOptions, initialSelection, validateSelection } from './lib/options'
-import { validateAddress, validateCustomer } from './lib/checkout'
+import { plain, validateAddress, validateCustomer } from './lib/checkout'
 import { useStorefrontCartStore } from './stores/cart'
 
 const hours = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
@@ -139,5 +140,14 @@ describe('carrinho', () => {
     const cart = useStorefrontCartStore()
     cart.load('t9')
     expect(cart.items).toEqual([])
+  })
+})
+
+describe('plain', () => {
+  it('remove proxies reativos para que structuredClone funcione', () => {
+    const r = reactive({ options: [{ name: 'Bacon', priceCents: 300 }] })
+    expect(() => structuredClone(r.options)).toThrow()
+    expect(structuredClone(plain(r.options))).toEqual([{ name: 'Bacon', priceCents: 300 }])
+    expect(plain(undefined)).toBeUndefined()
   })
 })

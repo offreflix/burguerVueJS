@@ -4,6 +4,7 @@ import type {
   DateRange,
   HourStat,
   Order,
+  PromotionUsageStat,
   ReportSummary,
   TopProduct,
 } from '@/domain'
@@ -22,6 +23,7 @@ export function aggregateOrders(all: Order[], range: DateRange): ReportSummary {
   const products = new Map<string, TopProduct>()
   const days = new Map<string, DailyStat>()
   const coupons = new Map<string, CouponUsageStat>()
+  const promos = new Map<string, PromotionUsageStat>()
   const byPaymentMethod: ReportSummary['byPaymentMethod'] = {}
   const revenueByPaymentMethod: NonNullable<ReportSummary['revenueByPaymentMethod']> = {}
   const byStatus: ReportSummary['byStatus'] = {}
@@ -58,6 +60,18 @@ export function aggregateOrders(all: Order[], range: DateRange): ReportSummary {
       c.uses += 1
       c.discountCents += o.coupon.discountCents
       coupons.set(o.coupon.code, c)
+    }
+
+    for (const pr of o.promotions ?? []) {
+      const s = promos.get(pr.promotionId) ?? {
+        promotionId: pr.promotionId,
+        name: pr.name,
+        uses: 0,
+        discountCents: 0,
+      }
+      s.uses += 1
+      s.discountCents += pr.discountCents
+      promos.set(pr.promotionId, s)
     }
 
     for (const i of o.items) {
@@ -100,6 +114,10 @@ export function aggregateOrders(all: Order[], range: DateRange): ReportSummary {
     byHour,
     byDeliveryType,
     topCoupons: [...coupons.values()].sort((a, b) => b.uses - a.uses).slice(0, 10),
+    topPromotions: [...promos.values()]
+      .sort((a, b) => b.discountCents - a.discountCents)
+      .slice(0, 10),
+    promoDiscountCents: [...promos.values()].reduce((s, p) => s + p.discountCents, 0),
     previous: {
       ordersCount: prevValid.length,
       revenueCents: prevRevenue,

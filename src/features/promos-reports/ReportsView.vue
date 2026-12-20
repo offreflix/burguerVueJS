@@ -118,6 +118,18 @@
           </ol>
           <p v-else class="muted">Nenhum cupom usado no período.</p>
         </article>
+
+        <article class="card">
+          <h2>Promoções automáticas</h2>
+          <ol v-if="summary.topPromotions?.length" class="list">
+            <li v-for="p in summary.topPromotions" :key="p.promotionId">
+              <span>{{ p.name }}</span><strong
+                >{{ p.uses }} pedidos · {{ formatBRL(p.discountCents) }} em descontos</strong
+              >
+            </li>
+          </ol>
+          <p v-else class="muted">Nenhuma promoção aplicada no período.</p>
+        </article>
       </div>
     </template>
   </section>

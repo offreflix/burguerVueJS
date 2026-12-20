@@ -38,6 +38,7 @@ export function createOrderMock(): OrderService {
       const number = existing.reduce((max, o) => Math.max(max, o.number), 0) + 1
       const status: OrderStatus = input.payment.method === 'cash' ? 'received' : 'pending_payment'
       const at = now()
+      const promoSum = (input.promotions ?? []).reduce((s, p) => s + p.discountCents, 0)
       const order = await orders(tenantId).insert({
         number,
         tenantId,
@@ -52,8 +53,12 @@ export function createOrderMock(): OrderService {
         },
         totals: computeTotals(input.items, input.delivery.feeCents, input.discountCents ?? 0),
         coupon: input.couponCode
-          ? { code: input.couponCode, discountCents: input.discountCents ?? 0 }
+          ? {
+              code: input.couponCode,
+              discountCents: Math.max(0, (input.discountCents ?? 0) - promoSum),
+            }
           : undefined,
+        promotions: input.promotions?.length ? input.promotions : undefined,
         notes: input.notes,
         createdAt: at,
         updatedAt: at,

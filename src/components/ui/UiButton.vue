@@ -94,6 +94,14 @@ function onClick(event: MouseEvent) {
   padding: 0 1.5rem;
   font-size: 0.9375rem;
 }
+@media (max-width: 640px) {
+  .s-sm,
+  .s-md,
+  .s-lg {
+    min-height: 2.75rem;
+    height: auto;
+  }
+}
 .v-primary {
   background: var(--primary);
   color: var(--primary-foreground);

@@ -10,7 +10,7 @@
     </UiEmptyState>
     <template v-else>
       <CartLines :items="cart.items" />
-      <TotalsBox :totals="totals" />
+      <TotalsBox :totals="totals" :promotions="cart.appliedPromotions" />
       <p v-if="status && !status.open" class="warn" role="alert">{{ status.reason }}</p>
       <div class="actions">
         <UiButton variant="ghost" @click="confirmClear = true">Limpar carrinho</UiButton>
@@ -38,7 +38,7 @@ import { useStoreContext } from '../lib/useStoreContext'
 
 const { slug, status, cart } = useStoreContext()
 const confirmClear = ref(false)
-const totals = computed(() => computeTotals(cart.items))
+const totals = computed(() => computeTotals(cart.items, 0, cart.promoDiscountCents))
 
 function clear() {
   cart.clear()

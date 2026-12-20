@@ -8,9 +8,13 @@
       <dt>Entrega</dt>
       <dd>{{ formatBRL(totals.deliveryFeeCents) }}</dd>
     </div>
-    <div v-if="totals.discountCents" class="disc">
-      <dt>Desconto</dt>
-      <dd>− {{ formatBRL(totals.discountCents) }}</dd>
+    <div v-for="p in promotions" :key="p.promotionId" class="disc" data-testid="promo-line">
+      <dt>Promoção: {{ p.name }}</dt>
+      <dd>− {{ formatBRL(p.discountCents) }}</dd>
+    </div>
+    <div v-if="otherDiscountCents > 0" class="disc">
+      <dt>{{ promotions?.length ? 'Cupom' : 'Desconto' }}</dt>
+      <dd>− {{ formatBRL(otherDiscountCents) }}</dd>
     </div>
     <div class="grand">
       <dt>Total</dt>
@@ -20,10 +24,16 @@
 </template>
 
 <script setup lang="ts">
-import type { OrderTotals } from '@/domain'
+import { computed } from 'vue'
+import type { OrderPromotion, OrderTotals } from '@/domain'
 import { formatBRL } from '@/utils/format'
 
-defineProps<{ totals: OrderTotals }>()
+const props = defineProps<{ totals: OrderTotals; promotions?: OrderPromotion[] }>()
+/** Desconto que não é de promoção automática (cupom). */
+const otherDiscountCents = computed(
+  () =>
+    props.totals.discountCents - (props.promotions ?? []).reduce((s, p) => s + p.discountCents, 0),
+)
 </script>
 
 <style scoped>

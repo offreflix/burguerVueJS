@@ -1,32 +1,11 @@
-import type { Cents } from '@/domain'
+import type { Cents, Promotion } from '@/domain'
 
 /**
- * Promoções declarativas (puras, sem estado). Persistência/UI ficam para a fase do backend:
- * basta armazenar `Promotion[]` por loja e chamar `applyPromotions` no cálculo do carrinho
- * (o backend deve reaplicar as mesmas regras).
+ * Motor puro de promoções (sem estado). Os tipos vivem em `@/domain/promotion`; a persistência é o
+ * `PromotionService`. A vitrine chama `applyPromotions` ao calcular o carrinho (o backend real
+ * DEVE reaplicar as mesmas regras). Cupom: ver regra em `@/domain/promotion` (acumulativo).
  */
-export type Promotion =
-  | {
-      id: string
-      kind: 'buy_x_pay_y'
-      name: string
-      /** Produtos elegíveis. */
-      productIds: string[]
-      /** Leve `buy`, pague `pay` (ex.: leve 3 pague 2). */
-      buy: number
-      pay: number
-      active: boolean
-    }
-  | {
-      id: string
-      kind: 'combo'
-      name: string
-      /** Todos os produtos precisam estar no carrinho (1 unidade de cada por combo). */
-      productIds: string[]
-      /** Preço fechado do combo em centavos. */
-      comboPriceCents: Cents
-      active: boolean
-    }
+export type { Promotion } from '@/domain'
 
 export interface PromoLine {
   productId: string
@@ -84,3 +63,19 @@ export function applyPromotions(lines: PromoLine[], promos: Promotion[]): Applie
 
 export const totalPromoDiscount = (a: AppliedPromotion[]): Cents =>
   a.reduce((s, x) => s + x.discountCents, 0)
+
+/** Linhas do carrinho -> entrada do motor (preço unitário já com opções). */
+export function cartToPromoLines(
+  items: {
+    productId: string
+    unitPriceCents: number
+    quantity: number
+    options: { priceCents: number }[]
+  }[],
+): PromoLine[] {
+  return items.map((i) => ({
+    productId: i.productId,
+    quantity: i.quantity,
+    unitPriceCents: i.unitPriceCents + i.options.reduce((s, o) => s + o.priceCents, 0),
+  }))
+}

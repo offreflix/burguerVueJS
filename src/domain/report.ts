@@ -29,6 +29,13 @@ export interface CouponUsageStat {
   discountCents: Cents
 }
 
+export interface PromotionUsageStat {
+  promotionId: string
+  name: string
+  uses: number
+  discountCents: Cents
+}
+
 export interface PeriodTotals {
   ordersCount: number
   revenueCents: Cents
@@ -55,6 +62,10 @@ export interface ReportSummary {
   /** Pedidos/faturamento por tipo. */
   byDeliveryType?: Partial<Record<'delivery' | 'pickup', { orders: number; revenueCents: Cents }>>
   topCoupons?: CouponUsageStat[]
+  /** Promoções automáticas mais usadas (descontos concedidos). */
+  topPromotions?: PromotionUsageStat[]
+  /** Soma dos descontos de promoções automáticas no período. */
+  promoDiscountCents?: Cents
   /** Totais do período imediatamente anterior, de mesma duração (comparativo). */
   previous?: PeriodTotals
 }

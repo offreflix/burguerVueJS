@@ -18,7 +18,6 @@ export const featureRoutes: RouteRecordRaw[] = features.flatMap((f) => f.routes)
 /** Navegação base do núcleo (as features acrescentam a sua). */
 const coreNav: NavItem[] = [
   { area: 'store', label: 'Home', to: '/', order: 0 },
-  { area: 'store', label: 'Pedidos', to: '/requests', order: 1 },
   {
     area: 'admin',
     label: 'Início',

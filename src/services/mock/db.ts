@@ -16,6 +16,7 @@ import type {
   Payment,
   Plan,
   Product,
+  Promotion,
   Session,
   Subscription,
   Tenant,
@@ -29,6 +30,7 @@ import {
   seedOrders,
   seedPlans,
   seedProducts,
+  seedPromotions,
   seedSubscriptions,
   seedTenants,
   seedUsers,
@@ -106,6 +108,11 @@ export const deliverySettingsCol = () =>
 
 export const couponsCol = () =>
   memo<Coupon>('coupons', () => createCollection<Coupon>('coupons', { seed: seedCoupons }))
+
+export const promotionsCol = () =>
+  memo<Promotion>('promotions', () =>
+    createCollection<Promotion>('promotions', { seed: seedPromotions }),
+  )
 
 export const plansCol = () =>
   memo<Plan>('plans', () => createCollection<Plan>('plans', { seed: seedPlans }))

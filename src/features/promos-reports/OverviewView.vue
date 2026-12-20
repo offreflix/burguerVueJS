@@ -31,6 +31,7 @@
     <nav class="links" aria-label="Atalhos">
       <UiButton to="/admin/reports" variant="secondary">Ver relatórios</UiButton>
       <UiButton to="/admin/coupons" variant="secondary">Gerenciar cupons</UiButton>
+      <UiButton to="/admin/promotions" variant="secondary">Gerenciar promoções</UiButton>
     </nav>
   </section>
 </template>

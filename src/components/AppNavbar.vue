@@ -37,6 +37,7 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </svg>
       </button>
+      <UserMenu compact />
     </div>
   </header>
 </template>
@@ -45,6 +46,7 @@
 import { computed } from 'vue'
 import { useTheme } from '@/composables/useTheme'
 import { getNav, isTenantScoped } from '@/features/registry'
+import UserMenu from '@/components/UserMenu.vue'
 import { useSessionStore } from '@/stores/session'
 import { APP_NAME, LOGO_PNG, LOGO_WEBP } from '@/config'
 
@@ -150,6 +152,29 @@ const items = computed(() => getNav('store', session.role).filter((i) => !isTena
   stroke-linejoin: round;
 }
 
+@media (max-width: 640px) {
+  .navInner {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+  }
+  .links {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+  .themeBtn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
 @media (max-width: 480px) {
   .brandName {
     display: none;

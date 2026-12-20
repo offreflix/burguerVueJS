@@ -40,6 +40,8 @@ import type {
   PlatformSummary,
   Product,
   ProductFilter,
+  Promotion,
+  PromotionDraft,
   ReportSummary,
   Session,
   SignInInput,
@@ -166,6 +168,17 @@ export interface CouponService {
   redeem(tenantId: Id, code: string, customerKey?: string): Promise<void>
 }
 
+// ---------------------------------------------------------------- Promotions
+export interface PromotionService {
+  /** Todas as promoções da loja (admin). */
+  list(tenantId: Id): Promise<Promotion[]>
+  /** Ativas e dentro da vigência (vitrine). `now` injetável para testes. */
+  listActive(tenantId: Id, now?: Date): Promise<Promotion[]>
+  /** Cria (sem `id`) ou atualiza (com `id`). Valida e lança `ApiError` 400. */
+  save(tenantId: Id, promotion: PromotionDraft & { id?: Id }): Promise<Promotion>
+  remove(tenantId: Id, id: Id): Promise<void>
+}
+
 // ---------------------------------------------------------------- Reports
 export interface ReportService {
   summary(tenantId: Id, range: DateRange): Promise<ReportSummary>
@@ -243,6 +256,7 @@ export interface Services {
   payments: PaymentService
   delivery: DeliveryService
   coupons: CouponService
+  promotions: PromotionService
   reports: ReportService
   billing: BillingService
   notifications: NotificationService

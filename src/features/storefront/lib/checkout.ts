@@ -35,3 +35,8 @@ export function normalizeAddress(a: Partial<Address>): Address {
     state: (a.state ?? '').trim().toUpperCase(),
   }
 }
+
+/** Cópia profunda sem proxies reativos do Vue (o mock usa `structuredClone`, que não clona proxies). */
+export function plain<T>(value: T): T {
+  return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T)
+}

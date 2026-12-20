@@ -55,7 +55,8 @@ const emit = defineEmits<{ open: [product: Product] }>()
   justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.875rem;
+  padding: 0.75rem;
+  min-height: 5.5rem;
   border: 0;
   background: transparent;
   color: inherit;
@@ -89,9 +90,10 @@ const emit = defineEmits<{ open: [product: Product] }>()
   margin-top: 0.25rem;
 }
 .thumb {
-  width: 6rem;
-  height: 6rem;
+  width: 5.5rem;
+  height: 5.5rem;
   flex: none;
+  align-self: center;
   object-fit: cover;
   border-radius: 0.75rem;
 }

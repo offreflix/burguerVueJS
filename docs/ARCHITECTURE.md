@@ -23,10 +23,9 @@ UI (features/*, views, layouts)  →  stores Pinia  →  services (container)  �
 | `src/components/ui/` | `UiButton`, `UiModal`, `UiField`, `UiBadge`, `UiEmptyState`, `UiSpinner`. |
 | `src/composables/` | `useAsync`, `useRealtime`, `useTheme`. |
 | `src/utils/` | `format` (BRL/datas/slug), `validation` (CPF/telefone/CEP/e-mail), `uuid`, `errors`. |
-| `src/stores/` | `session` (AuthService), `tenant` (loja atual) + stores legados. |
+| `src/stores/` | `session` (AuthService), `tenant` (loja atual). |
 
-> Legado: o montador de burguer (`/`, `/requests`) ainda usa `src/services/api.ts` (chave própria
-> `burguer:burgers:v1`). Ele continua funcionando; a feature `kitchen` o substitui por `OrderService`.
+> O montador de burguer legado (`src/services/api.ts`) foi removido; a Home `/` usa os serviços (`tenants`, `menu`).
 
 ## Como o mock funciona
 

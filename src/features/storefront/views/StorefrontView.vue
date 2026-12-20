@@ -152,7 +152,7 @@ function addToCart(item: Omit<CartItem, 'id'>) {
   width: 100%;
   max-width: 48rem;
   margin: 0 auto;
-  padding: 0 1rem 6rem;
+  padding: 0 1rem calc(6rem + env(safe-area-inset-bottom));
 }
 .closed {
   margin: 0.75rem 0;
@@ -165,20 +165,23 @@ function addToCart(item: Omit<CartItem, 'id'>) {
 }
 .cats {
   position: sticky;
-  top: 3.6rem;
+  top: var(--store-head-h, 3.25rem);
   z-index: 10;
+  margin: 0 -1rem;
+  scrollbar-width: none;
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
-  padding: 0.5rem 0;
+  padding: 0.5rem 1rem;
   background: var(--background);
 }
 .cats a {
   flex: none;
-  padding: 0.375rem 0.875rem;
+  padding: 0.5rem 1rem;
   border: 1px solid var(--border);
   border-radius: 9999px;
   font-size: 0.875rem;
+  white-space: nowrap;
   color: var(--foreground);
   text-decoration: none;
 }
@@ -187,7 +190,7 @@ function addToCart(item: Omit<CartItem, 'id'>) {
   background: var(--muted);
 }
 .cat {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: 7.5rem;
   margin-top: 1.25rem;
 }
 .cat h2 {

@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { Role } from '@/domain'
 import { featureRoutes } from '@/features/registry'
 import type { LayoutName } from '@/features/types'
-import HomeView from '../views/HomeView.vue'
 import { installGuards } from './guards'
 
 const BASE_TITLE = 'Burguer'
@@ -20,14 +19,14 @@ declare module 'vue-router' {
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    // Fluxo legado (montador de burguer) — será absorvido pelas features.
-    { path: '/', name: 'home', component: HomeView, meta: { title: 'Monte seu burguer' } },
     {
-      path: '/requests',
-      name: 'requests',
-      component: () => import('../views/RequestsView.vue'),
-      meta: { title: 'Pedidos' },
+      path: '/',
+      name: 'home',
+      component: () => import('../views/HomeView.vue'),
+      meta: { title: 'Início' },
     },
+    // Rota legada: o painel de pedidos vive em /admin/orders (feature `kitchen`).
+    { path: '/requests', name: 'requests', redirect: '/admin/orders' },
 
     // Cascas das áreas (as features acrescentam rotas com paths absolutos).
     {

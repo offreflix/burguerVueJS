@@ -1,7 +1,13 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import type { CartItem, Id } from '@/domain'
+import type { CartItem, Id, OrderPromotion, Promotion } from '@/domain'
 import { itemTotal, subtotal } from '@/domain'
+import {
+  applyPromotions,
+  cartToPromoLines,
+  totalPromoDiscount,
+} from '@/features/promos-reports/lib/promotions'
+import { services } from '@/services/container'
 import { uuid } from '@/utils/uuid'
 
 const KEY = (tenantId: Id) => `burguer:v1:storefront:cart:${tenantId}`
@@ -42,11 +48,14 @@ export const useStorefrontCartStore = defineStore('storefront-cart', () => {
   const tenantId = ref<Id | null>(null)
   const items = ref<CartItem[]>([])
   const couponCode = ref<string | undefined>(undefined)
+  /** Promoções vigentes da loja (não persistidas: sempre buscadas do serviço). */
+  const promotions = ref<Promotion[]>([])
 
   /** Carrega o carrinho da loja (troca de loja troca de carrinho). */
   function load(id: Id) {
     if (tenantId.value === id) return
     tenantId.value = id
+    promotions.value = []
     const saved = read(id)
     items.value = saved.items
     couponCode.value = saved.couponCode
@@ -68,7 +77,28 @@ export const useStorefrontCartStore = defineStore('storefront-cart', () => {
 
   const count = computed(() => items.value.reduce((n, i) => n + i.quantity, 0))
   const subtotalCents = computed(() => subtotal(items.value))
+  /** Promoções automáticas aplicáveis ao carrinho atual. */
+  const appliedPromotions = computed<OrderPromotion[]>(() =>
+    applyPromotions(cartToPromoLines(items.value), promotions.value),
+  )
+  const promoDiscountCents = computed(() =>
+    Math.min(totalPromoDiscount(appliedPromotions.value), subtotalCents.value),
+  )
+  /** Subtotal já com promoções (base do cupom — regra acumulativa). */
+  const netSubtotalCents = computed(() => subtotalCents.value - promoDiscountCents.value)
   const isEmpty = computed(() => items.value.length === 0)
+
+  /** Busca as promoções vigentes da loja atual. Falha silenciosa (segue sem promoção). */
+  async function refreshPromotions() {
+    const id = tenantId.value
+    if (!id) return
+    try {
+      const list = await services.promotions.listActive(id)
+      if (tenantId.value === id) promotions.value = list
+    } catch {
+      if (tenantId.value === id) promotions.value = []
+    }
+  }
 
   function add(input: Omit<CartItem, 'id'>) {
     const key = lineKey(input)
@@ -108,10 +138,15 @@ export const useStorefrontCartStore = defineStore('storefront-cart', () => {
     tenantId,
     items,
     couponCode,
+    promotions,
     count,
     subtotalCents,
+    appliedPromotions,
+    promoDiscountCents,
+    netSubtotalCents,
     isEmpty,
     load,
+    refreshPromotions,
     add,
     setQuantity,
     setNotes,

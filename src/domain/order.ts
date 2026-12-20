@@ -1,6 +1,7 @@
 import type { Cents, Id, ISODateTime } from './common'
 import type { SelectedOption } from './cart'
 import type { Address } from './delivery'
+import type { OrderPromotion } from './promotion'
 import type { PaymentMethod, PaymentStatus } from './payment'
 
 export const ORDER_STATUSES = [
@@ -109,6 +110,8 @@ export interface Order {
   payment: OrderPayment
   totals: OrderTotals
   coupon?: OrderCoupon
+  /** Promoções automáticas aplicadas (já incluídas em `totals.discountCents`). */
+  promotions?: OrderPromotion[]
   notes?: string
   createdAt: ISODateTime
   updatedAt: ISODateTime
@@ -121,8 +124,10 @@ export interface CreateOrderInput {
   delivery: OrderDelivery
   payment: Pick<OrderPayment, 'method' | 'changeForCents'>
   couponCode?: string
-  /** O backend real DEVE recalcular; no mock é aceito como informado. */
+  /** Desconto TOTAL (cupom + promoções). O backend real DEVE recalcular; no mock é aceito como informado. */
   discountCents?: Cents
+  /** Promoções automáticas aplicadas (parte do `discountCents`). */
+  promotions?: OrderPromotion[]
   notes?: string
 }
 

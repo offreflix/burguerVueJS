@@ -341,3 +341,41 @@ select.control option {
     animation: station-in 0.5s ease-out backwards;
   }
 }
+
+/* ---------- mobile (≤ 640px) ---------- */
+@media (max-width: 640px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  /* >=16px evita o zoom automático do iOS ao focar */
+  input,
+  select,
+  textarea,
+  .control {
+    font-size: 1rem;
+  }
+  .control {
+    min-height: 2.75rem;
+  }
+  .btn,
+  .uiBtn,
+  button {
+    min-height: 2.75rem;
+  }
+  .mainContainer {
+    padding: 1.25rem 0.875rem 3rem;
+  }
+  /* tabelas: rolagem horizontal controlada dentro do próprio bloco */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+}

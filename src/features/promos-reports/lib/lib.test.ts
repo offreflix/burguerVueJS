@@ -139,6 +139,7 @@ describe('promotions', () => {
   const leve3 = (over: Partial<Promotion> = {}): Promotion =>
     ({
       id: 'p1',
+      tenantId: 't',
       kind: 'buy_x_pay_y',
       name: 'Leve 3 pague 2',
       productIds: ['burger'],
@@ -174,6 +175,7 @@ describe('promotions', () => {
   it('combo por preço fechado', () => {
     const combo: Promotion = {
       id: 'c',
+      tenantId: 't',
       kind: 'combo',
       name: 'Combo',
       productIds: ['burger', 'fries', 'soda'],
@@ -183,11 +185,12 @@ describe('promotions', () => {
     expect(applyPromotions(lines, [combo])).toEqual([
       { promotionId: 'c', name: 'Combo', discountCents: 700 },
     ])
-    expect(applyPromotions(lines, [{ ...combo, comboPriceCents: 9999 }])).toEqual([])
+    expect(applyPromotions(lines, [{ ...combo, comboPriceCents: 9999 } as Promotion])).toEqual([])
   })
   it('itens consumidos por uma promo não entram na seguinte', () => {
     const combo: Promotion = {
       id: 'c',
+      tenantId: 't',
       kind: 'combo',
       name: 'Combo',
       productIds: ['burger', 'fries'],

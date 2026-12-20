@@ -79,6 +79,26 @@ onBeforeUnmount(() => {
     0 0 0 1px var(--border),
     0 20px 50px rgb(0 0 0 / 0.3);
 }
+@media (max-width: 40rem) {
+  /* Mobile: bottom-sheet. */
+  .modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+  .panel {
+    max-height: 92dvh;
+  }
+  .body {
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  .closeBtn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
 .modal::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
@@ -101,8 +121,8 @@ onBeforeUnmount(() => {
 .closeBtn {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 0;
   border-radius: 9999px;
   background: transparent;
@@ -130,5 +150,25 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
   padding: 0.875rem 1.25rem;
   border-top: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+  /* bottom-sheet no mobile */
+  .modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .panel {
+    max-height: 92dvh;
+  }
+  .foot {
+    flex-wrap: wrap;
+    padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+  }
+  .foot > :deep(*) {
+    flex: 1 1 8rem;
+  }
 }
 </style>

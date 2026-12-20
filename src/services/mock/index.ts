@@ -9,6 +9,7 @@ import { createMenuMock } from './menu.service'
 import { createNotificationMock } from './notification.service'
 import { createOrderMock } from './order.service'
 import { createPaymentMock } from './payment.service'
+import { createPromotionMock } from './promotion.service'
 import { createReportMock } from './report.service'
 import { createTenantMock } from './tenant.service'
 
@@ -21,6 +22,7 @@ export function createMockServices(): Services {
     payments: createPaymentMock(),
     delivery: createDeliveryMock(),
     coupons: createCouponMock(),
+    promotions: createPromotionMock(),
     reports: createReportMock(),
     billing: createBillingMock(),
     notifications: createNotificationMock(),

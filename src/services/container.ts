@@ -41,6 +41,7 @@ const keys: (keyof Services)[] = [
   'payments',
   'delivery',
   'coupons',
+  'promotions',
   'reports',
   'billing',
   'notifications',

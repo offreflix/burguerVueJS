@@ -5,6 +5,7 @@ import { createBillingHttp } from './billing.service'
 import { createHttpClient, type HttpClient } from './client'
 import { createConsentHttp } from './consent.service'
 import { createCouponHttp } from './coupon.service'
+import { createPromotionHttp } from './promotion.service'
 import { createDeliveryHttp } from './delivery.service'
 import { createMenuHttp } from './menu.service'
 import { createNotificationHttp } from './notification.service'
@@ -22,6 +23,7 @@ export function createHttpServices(client: HttpClient = createHttpClient()): Ser
     payments: createPaymentHttp(client),
     delivery: createDeliveryHttp(client),
     coupons: createCouponHttp(client),
+    promotions: createPromotionHttp(client),
     reports: createReportHttp(client),
     billing: createBillingHttp(client),
     notifications: createNotificationHttp(client),

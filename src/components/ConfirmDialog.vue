@@ -75,7 +75,9 @@ function onBackdrop(event: MouseEvent) {
   border-radius: 1rem;
   color: var(--foreground);
   background: var(--card, var(--background));
-  box-shadow: 0 0 0 1px var(--border), 0 20px 50px rgb(0 0 0 / 0.35);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 20px 50px rgb(0 0 0 / 0.35);
 }
 
 .confirmDialog::backdrop {

@@ -4,25 +4,28 @@ Monetização do SaaS, **100% simulada** (sem gateway, sem backend). Tudo passa 
 `services.tenants`, `services.orders`, `services.menu`, `services.auth`.
 
 ## Rotas
-| Rota | Área | Descrição |
-| --- | --- | --- |
-| `/planos` | pública | Preços (Start/Pro/Scale), toggle mensal/anual (-20%), CTA para `/login?redirect=/admin/billing&plan=&interval=` |
-| `/admin/billing` | owner/superadmin | Plano atual, trial (banner + contagem), uso vs limites (`role=progressbar`), trocar/cancelar/reativar, método de pagamento, faturas (pagar simulado) |
-| `/admin/billing/invoices/:id/receipt` | owner | Recibo imprimível (`window.print`) |
-| `/admin/onboarding` | owner | Checklist: dados da loja, 1º produto, horário, entrega, pagamento, publicar |
-| `/platform/stores` | superadmin | MRR/ARR, churn (simulado), inadimplência, lista de lojas, suspender/reativar |
-| `/platform/stores/:id` | superadmin | Detalhe, faturas, impersonar (mock) |
+
+| Rota                                  | Área             | Descrição                                                                                                                                            |
+| ------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/planos`                             | pública          | Preços (Start/Pro/Scale), toggle mensal/anual (-20%), CTA para `/login?redirect=/admin/billing&plan=&interval=`                                      |
+| `/admin/billing`                      | owner/superadmin | Plano atual, trial (banner + contagem), uso vs limites (`role=progressbar`), trocar/cancelar/reativar, método de pagamento, faturas (pagar simulado) |
+| `/admin/billing/invoices/:id/receipt` | owner            | Recibo imprimível (`window.print`)                                                                                                                   |
+| `/admin/onboarding`                   | owner            | Checklist: dados da loja, 1º produto, horário, entrega, pagamento, publicar                                                                          |
+| `/platform/stores`                    | superadmin       | MRR/ARR, churn (simulado), inadimplência, lista de lojas, suspender/reativar                                                                         |
+| `/platform/stores/:id`                | superadmin       | Detalhe, faturas, impersonar (mock)                                                                                                                  |
 
 ## API para outras features — `@/features/billing-platform/public`
+
 ```ts
 import { usePlanLimits, checkPlanLimit, assertWithinPlan } from '@/features/billing-platform/public'
 
-const limits = usePlanLimits()            // em componentes
-limits.canAdd('products')                 // { allowed, limit, used, remaining, message }  -> desabilite "Novo produto"
-await limits.refresh()                    // após criar/remover
+const limits = usePlanLimits() // em componentes
+limits.canAdd('products') // { allowed, limit, used, remaining, message }  -> desabilite "Novo produto"
+await limits.refresh() // após criar/remover
 
 await assertWithinPlan(tenantId, 'products') // em stores: lança ApiError(402) se estourar
 ```
+
 Chaves: `products`, `ordersPerMonth` (pedidos do mês corrente, sem cancelados), `staff`.
 O plano efetivo cai para o mais barato quando o teste expira ou a assinatura está cancelada.
 `useEffectiveTenantId()` devolve `session.tenantId` ou, para superadmin, a loja impersonada
@@ -33,6 +36,7 @@ Componentes prontos para layouts/outras telas (não editei layouts): `components
 `components/ImpersonationBanner.vue`. **Pendente de integração nos layouts** (AdminLayout).
 
 ## Extensões aditivas ao núcleo
+
 - `domain/billing.ts`: `Plan.yearlyPriceCents/description/highlighted`, `Subscription.interval/canceledAt`,
   `Invoice.number/description`, `BillingPaymentMethod`.
 - `BillingService`: `changePlan(tenantId, planId, interval?)`, `startTrial`, `resume`, `payInvoice`,
@@ -41,6 +45,7 @@ Componentes prontos para layouts/outras telas (não editei layouts): `components
 - Lojas "simuladas" do painel (`lib/platform.ts`, marcadas `demo`) são só de apresentação, não vão ao storage de serviços.
 
 ## Backend real: mapeamento Stripe / Asaas
+
 - **Plano** -> `Product` + `Price` (Stripe: um Price mensal e um anual por plano; `lookup_key` = `plan.id`+intervalo).
   Asaas: não tem catálogo; guarde planos no seu banco e crie `subscriptions` com `value` e `cycle` (MONTHLY/YEARLY).
 - **Assinatura** (`Subscription`) -> Stripe `Subscription` (`status`: trialing/active/past_due/canceled, `trial_end`,

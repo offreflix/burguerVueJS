@@ -20,7 +20,10 @@ export function useStoreContext() {
     async (s) => {
       if (!s) return
       const t = await tenantStore.loadBySlug(s)
-      if (t) cart.load(t.id)
+      if (t) {
+        cart.load(t.id)
+        await cart.refreshPromotions()
+      }
     },
     { immediate: true },
   )

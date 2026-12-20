@@ -2,15 +2,15 @@ import { describe, it, expect } from 'vitest'
 import router from '@/router'
 
 describe('router', () => {
-  it('define título por rota', async () => {
+  it('/requests redireciona para /admin/orders', async () => {
     await router.push('/requests')
-    expect(router.currentRoute.value.meta.title).toBe('Pedidos')
-    expect(document.title).toBe('Pedidos | Burguer')
+    expect(router.currentRoute.value.path).not.toBe('/requests')
+    expect(router.currentRoute.value.fullPath).toMatch(/orders|login/)
   })
 
   it('home tem título', async () => {
     await router.push('/')
-    expect(document.title).toBe('Monte seu burguer | Burguer')
+    expect(document.title).toBe('Início | Burguer')
   })
 
   it('rota desconhecida cai em not-found', async () => {

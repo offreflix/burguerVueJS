@@ -39,6 +39,10 @@ export function getOpenStatus(
       reason: 'A loja pausou os pedidos temporariamente.',
     }
   }
+  // Modo demo: ignora o horário (mas respeita pausa/suspensão) para testar o checkout fora do expediente.
+  if (import.meta.env.VITE_DEMO_ALWAYS_OPEN === 'true') {
+    return { open: true, label: 'Aberto (modo demo)' }
+  }
   const day = now.getDay()
   const minutes = now.getHours() * 60 + now.getMinutes()
 

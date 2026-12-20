@@ -125,7 +125,7 @@
           </p>
         </div>
 
-        <TotalsBox :totals="totals" />
+        <TotalsBox :totals="totals" :promotions="cart.appliedPromotions" />
 
         <div class="actions">
           <UiButton v-if="step > 0" variant="ghost" @click="step--">Voltar</UiButton>
@@ -157,7 +157,7 @@ import CartLines from '../components/CartLines.vue'
 import DeliveryFallback from '../components/DeliveryFallback.vue'
 import PaymentFallback from '../components/PaymentFallback.vue'
 import TotalsBox from '../components/TotalsBox.vue'
-import { normalizeAddress, validateAddress, validateCustomer } from '../lib/checkout'
+import { normalizeAddress, plain, validateAddress, validateCustomer } from '../lib/checkout'
 import { useStoreContext } from '../lib/useStoreContext'
 import { resolveCheckoutSlot, type DeliverySelection, type PaymentSelection } from '../registry'
 
@@ -194,7 +194,11 @@ const feeCents = computed(() =>
   deliveryType.value === 'delivery' && quote.value?.available ? quote.value.feeCents : 0,
 )
 const totals = computed(() =>
-  computeTotals(cart.items, feeCents.value, appliedCoupon.value?.discountCents ?? 0),
+  computeTotals(
+    cart.items,
+    feeCents.value,
+    cart.promoDiscountCents + (appliedCoupon.value?.discountCents ?? 0),
+  ),
 )
 const blockers = computed(() => unavailable.value)
 const blocked = computed(() => !!(status.value && !status.value.open) || blockers.value.length > 0)
@@ -205,7 +209,7 @@ const addressText = computed(() => {
 
 // Revalida o cupom quando o subtotal muda.
 watch(
-  () => cart.subtotalCents,
+  () => cart.netSubtotalCents,
   () => appliedCoupon.value && void applyCoupon(),
 )
 watch(
@@ -228,7 +232,7 @@ async function applyCoupon() {
   }
   couponBusy.value = true
   try {
-    const r = await services.coupons.validate(t.id, code, cart.subtotalCents)
+    const r = await services.coupons.validate(t.id, code, cart.netSubtotalCents)
     if (r.valid) {
       appliedCoupon.value = { code, discountCents: r.discountCents, coupon: r.coupon }
       cart.couponCode = code
@@ -328,11 +332,13 @@ async function submit() {
       step.value = 3
       return
     }
-    // Revalida o cupom com o subtotal atual.
+    await cart.refreshPromotions()
+    const promoDiscount = cart.promoDiscountCents
+    // Revalida o cupom com o subtotal atual (já com as promoções: regra acumulativa).
     let discount = appliedCoupon.value?.discountCents ?? 0
     let code = appliedCoupon.value?.code
     if (code) {
-      const r = await services.coupons.validate(t.id, code, cart.subtotalCents)
+      const r = await services.coupons.validate(t.id, code, cart.netSubtotalCents)
       discount = r.valid ? r.discountCents : 0
       if (!r.valid) {
         code = undefined
@@ -351,7 +357,7 @@ async function submit() {
     const total = computeTotals(
       cart.items,
       isDelivery ? (q?.feeCents ?? 0) : 0,
-      discount,
+      promoDiscount + discount,
     ).totalCents
     const order: Order = await services.orders.create(t.id, {
       items: cart.items.map((i) => ({
@@ -359,7 +365,7 @@ async function submit() {
         name: i.name,
         unitPriceCents: i.unitPriceCents,
         quantity: i.quantity,
-        options: i.options,
+        options: plain(i.options),
         notes: i.notes,
       })),
       customer: { name: customer.name.trim(), phone: onlyDigits(customer.phone) },
@@ -373,7 +379,8 @@ async function submit() {
         : { type: 'pickup', feeCents: 0 },
       payment: { method: paymentSel.value.method, changeForCents: paymentSel.value.changeForCents },
       couponCode: code,
-      discountCents: discount,
+      discountCents: promoDiscount + discount,
+      promotions: cart.appliedPromotions.length ? plain(cart.appliedPromotions) : undefined,
       notes: notes.value.trim() || undefined,
     })
     try {
@@ -482,6 +489,32 @@ function destination(orderId: string) {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .page {
+    padding-bottom: 6.5rem;
+  }
+  .steps {
+    position: sticky;
+    top: 3.25rem;
+    z-index: 9;
+    margin: 0 -1rem;
+    padding: 0.5rem 1rem;
+    background: var(--background);
+    scrollbar-width: none;
+  }
+  .actions {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+  .actions > * {
+    flex: 1;
+    min-height: 3rem;
+  }
 }
 .muted {
   color: var(--muted-foreground);
