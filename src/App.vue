@@ -1,16 +1,17 @@
 <template>
   <a href="#conteudo" class="skipLink" @click.prevent="focusMain">Pular para o conteúdo</a>
-  <AppNavbar :alt="APP_NAME" />
-  <main id="conteudo" tabindex="-1">
+  <component :is="layout">
     <router-view />
-  </main>
-  <AppFooter />
+  </component>
 </template>
 
 <script setup lang="ts">
-import AppNavbar from './components/AppNavbar.vue'
-import AppFooter from './components/AppFooter.vue'
-import { APP_NAME } from './config'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { layouts } from './layouts'
+
+const route = useRoute()
+const layout = computed(() => layouts[route.meta.layout ?? 'default'] ?? layouts.default)
 
 function focusMain() {
   document.getElementById('conteudo')?.focus()

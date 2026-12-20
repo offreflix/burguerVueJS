@@ -6,6 +6,16 @@ Aplicação web **100% frontend** para **montar e acompanhar pedidos de hambúrg
 
 ![Home com formulário preenchido](docs/screenshots/home.png)
 
+## Evolução: SaaS multi-loja (mock-first)
+
+O projeto está sendo evoluído para um **SaaS de hamburgueria multi-loja** (vitrine `/:slug`, painel `/admin`,
+superadmin `/platform`). Tudo roda mockado em `localStorage`, atrás de contratos de serviço
+(`src/services/contracts.ts`) — depois basta plugar o backend (`VITE_API_MODE=http`, ver `.env.example`).
+Cada área nova vive em `src/features/<nome>/` e é registrada automaticamente. Veja **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+(como o mock funciona, plug do backend, endpoints, SQL e convenções).
+
+Contas demo (senha `demo123`): `owner@burguerstation.test`, `staff@burguerstation.test`, `admin@burguer.test`. Loja demo: `/burguer-station`.
+
 ## Utilidade
 
 - Simula o fluxo de uma hamburgueria: **pedido do cliente → produção → entrega**.

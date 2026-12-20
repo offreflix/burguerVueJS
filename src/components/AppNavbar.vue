@@ -17,8 +17,9 @@
         <span class="brandName">{{ APP_NAME }}</span>
       </router-link>
       <nav class="links" aria-label="Principal">
-        <router-link to="/" class="link">Home</router-link>
-        <router-link to="/requests" class="link">Pedidos</router-link>
+        <router-link v-for="item in items" :key="item.to" :to="item.to" class="link">
+          {{ item.label }}
+        </router-link>
       </nav>
       <button
         type="button"
@@ -41,11 +42,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useTheme } from '@/composables/useTheme'
+import { getNav, isTenantScoped } from '@/features/registry'
+import { useSessionStore } from '@/stores/session'
 import { APP_NAME, LOGO_PNG, LOGO_WEBP } from '@/config'
 
 defineProps<{ alt: string }>()
 const { isDark, toggle } = useTheme()
+const session = useSessionStore()
+// Itens globais da área "store" (os que dependem de :slug aparecem no StoreLayout).
+const items = computed(() => getNav('store', session.role).filter((i) => !isTenantScoped(i)))
 </script>
 
 <style scoped>
