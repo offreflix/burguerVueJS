@@ -1,0 +1,6 @@
+export const APP_NAME = 'Make Your Burger'
+export const APP_TAGLINE = 'Hamburgueria espacial'
+export const LOGO_PNG = '/img/logo.png'
+export const LOGO_WEBP = '/img/logo.webp'
+export const BURGER_JPG = '/img/burger.jpg'
+export const BURGER_WEBP = '/img/burger.webp'

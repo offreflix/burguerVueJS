@@ -2,8 +2,19 @@
   <header class="nav">
     <div class="navInner">
       <router-link to="/" class="brand">
-        <img :src="logo" :alt="alt" class="logo" />
-        <span class="brandName">Make Your Burger</span>
+        <picture>
+          <source :srcset="LOGO_WEBP" type="image/webp" />
+          <img
+            :src="LOGO_PNG"
+            :alt="alt"
+            class="logo"
+            width="32"
+            height="32"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+        <span class="brandName">{{ APP_NAME }}</span>
       </router-link>
       <nav class="links" aria-label="Principal">
         <router-link to="/" class="link">Home</router-link>
@@ -31,8 +42,9 @@
 
 <script setup lang="ts">
 import { useTheme } from '@/composables/useTheme'
+import { APP_NAME, LOGO_PNG, LOGO_WEBP } from '@/config'
 
-defineProps<{ logo: string; alt: string }>()
+defineProps<{ alt: string }>()
 const { isDark, toggle } = useTheme()
 </script>
 

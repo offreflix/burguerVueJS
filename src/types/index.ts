@@ -9,7 +9,14 @@ export interface Ingredients {
   optionals: Ingredient[]
 }
 
-export type Status = Ingredient
+export const STATUS_VALUES = ['Solicitado', 'Em produção', 'Finalizado'] as const
+export type Status = (typeof STATUS_VALUES)[number]
+export const DEFAULT_STATUS: Status = 'Solicitado'
+
+export interface StatusOption {
+  id: number
+  type: Status
+}
 
 export interface NewBurger {
   name: string
@@ -19,6 +26,28 @@ export interface NewBurger {
 }
 
 export interface Burger extends NewBurger {
-  id: number
-  status: string
+  /** Identificador único (UUID). */
+  id: string
+  /** Número sequencial de exibição do pedido (N.º). */
+  number: number
+  status: Status
+}
+
+export function isStatus(value: unknown): value is Status {
+  return typeof value === 'string' && (STATUS_VALUES as readonly string[]).includes(value)
+}
+
+export function isBurger(value: unknown): value is Burger {
+  if (typeof value !== 'object' || value === null) return false
+  const b = value as Record<string, unknown>
+  return (
+    typeof b.id === 'string' &&
+    typeof b.number === 'number' &&
+    typeof b.name === 'string' &&
+    typeof b.bread === 'string' &&
+    typeof b.meat === 'string' &&
+    Array.isArray(b.optionals) &&
+    b.optionals.every((o) => typeof o === 'string') &&
+    isStatus(b.status)
+  )
 }
