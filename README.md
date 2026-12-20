@@ -1,23 +1,99 @@
 # Make Your Burger
 
-App de pedidos de hambúrguer em Vue 3 (`<script setup>`) + Vite, com json-server como API fake.
+Aplicação web **100% frontend** para **montar e acompanhar pedidos de hambúrguer**. O cliente escolhe pão, carne e opcionais em um formulário; o atendimento acompanha os pedidos em um painel, atualiza o status de cada um ou cancela. Os dados ficam salvos localmente no navegador (`localStorage`), sem necessidade de servidor.
+
+É um projeto de estudo/portfólio que demonstra uma SPA Vue 3 com roteamento, estado global em Pinia e camada de serviço isolada.
+
+![Home com formulário preenchido](docs/screenshots/home.png)
+
+## Utilidade
+
+- Simula o fluxo de uma hamburgueria: **pedido do cliente → produção → entrega**.
+- Serve de base para estudar CRUD completo, roteamento, stores e build com Vite.
+- Funciona sem infraestrutura: basta instalar, rodar e abrir no navegador.
+
+## Funcionalidades
+
+### Home (`/`)
+- Banner de apresentação.
+- Formulário "Monte seu Burger": nome do cliente, pão, carne e opcionais (checkboxes).
+- Ao enviar, cria o pedido com status inicial `Solicitado` e exibe mensagem com o número do pedido.
+- Validação dos campos obrigatórios e limpeza do formulário após o envio.
+
+### Pedidos (`/requests`)
+- Tabela com todos os pedidos: número, cliente, pão, carne e opcionais.
+- Seletor de **status** por pedido (`Solicitado`, `Em produção`, `Finalizado`).
+- Botão **Cancelar** (remove o pedido, com confirmação).
+- Mensagens de feedback temporárias (sucesso/erro).
+
+![Painel de pedidos](docs/screenshots/pedidos.png)
+
+### Mobile
+
+<img src="docs/screenshots/home-mobile.png" alt="Home no mobile" width="240"> <img src="docs/screenshots/pedidos-mobile.png" alt="Pedidos no mobile" width="240">
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Framework | Vue 3 (`<script setup>`) |
+| Build/dev server | Vite 6 + `@vitejs/plugin-vue` |
+| Estado | Pinia (setup stores) |
+| Rotas | Vue Router 4 |
+| Persistência | `localStorage` do navegador |
+| Gerenciador | Yarn |
+
+## Arquitetura
+
+```
+.
+├── docs/screenshots/       # imagens usadas neste README
+├── public/                 # arquivos estáticos
+├── index.html              # entrada do Vite
+├── vite.config.js          # plugin Vue + alias "@" -> src
+└── src
+    ├── main.js             # cria app, Pinia e router
+    ├── App.vue             # layout: Navbar + router-view + Footer
+    ├── router/index.js     # rotas "/" e "/requests"
+    ├── views/              # Home.vue, Requests.vue (páginas)
+    ├── components/         # Navbar, Banner, Footer, Message, BurgerForm, Dashboard
+    ├── stores/             # burgers.js, ingredients.js, message.js (Pinia)
+    └── services/           # acesso aos dados (isola a persistência dos componentes)
+```
+
+Fluxo de dados: **componente → store (Pinia) → service → dados**.
+
+- `src/services/`: único ponto que sabe onde e como os dados são guardados; stores e componentes não dependem disso.
+- `src/stores/`: `ingredients` (pães, carnes, opcionais, status), `burgers` (lista, criar, atualizar status, remover) e `message` (texto de feedback com temporizador).
+- `src/components/`: componentes de apresentação; `BurgerForm` e `Dashboard` consomem as stores.
 
 ## Como rodar
-```
+
+Pré-requisitos: Node.js 18+ e Yarn.
+
+```bash
 yarn install
-yarn backend   # API em http://localhost:3000
-yarn dev       # app em http://localhost:5173
+yarn dev        # http://localhost:5173
 ```
 
-## Build de produção
-```
-yarn build
-yarn preview
+Build de produção e pré-visualização:
+
+```bash
+yarn build      # gera dist/
+yarn preview    # serve o build localmente
 ```
 
-## Configuração
-A URL da API vem de `VITE_API_URL` (veja `.env.example`; padrão `http://localhost:3000`).
+> Como os pedidos ficam no `localStorage`, eles são locais a cada navegador/dispositivo.
 
-## Estrutura
-- `src/services/api.js`: camada única de acesso à API (checa `res.ok`, erros tratados)
-- `src/stores/`: stores Pinia (`ingredients`, `burgers`, `message`)
+<!-- TODO(Deploy): instruções de deploy (Vercel) e URL pública -->
+
+<!-- TODO(Lint/TypeScript): scripts de lint/format e migração para TypeScript -->
+
+## Roadmap
+
+- [ ] Layout responsivo da tabela de Pedidos no mobile (colunas se sobrepõem em telas estreitas, veja screenshot acima).
+- [ ] Testes (unitários com Vitest e e2e com Playwright).
+- [ ] Lint/Prettier e TypeScript.
+- [ ] Acessibilidade (labels, foco, `aria-live` nas mensagens).
+- [ ] Exportar/importar pedidos (JSON) para levar os dados entre dispositivos.
+- [ ] Atualizar ano do rodapé e extrair estilos globais.
