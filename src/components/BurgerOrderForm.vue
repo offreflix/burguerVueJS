@@ -1,7 +1,7 @@
 <template>
   <div>
     <AppMessage v-show="msg" :msg="msg" />
-    <form class="burgerForm card enter" @submit.prevent="createBurger">
+    <form class="burgerForm card enter" novalidate @submit.prevent="createBurger">
       <div class="card-accent" aria-hidden="true"></div>
       <div class="field">
         <label for="name">Nome do cliente</label>
@@ -12,26 +12,59 @@
           type="text"
           name="name"
           placeholder="Digite o seu nome"
+          required
+          maxlength="40"
+          autocomplete="name"
+          :aria-invalid="errors.name ? 'true' : undefined"
+          :aria-describedby="errors.name ? 'name-error' : undefined"
+          @input="errors.name = ''"
         />
+        <p v-if="errors.name" id="name-error" class="fieldError" role="alert">
+          {{ errors.name }}
+        </p>
       </div>
       <div class="row">
         <div class="field">
           <label for="bread">Pão</label>
-          <select id="bread" v-model="bread" class="control" name="bread">
+          <select
+            id="bread"
+            v-model="bread"
+            class="control"
+            name="bread"
+            required
+            :aria-invalid="errors.bread ? 'true' : undefined"
+            :aria-describedby="errors.bread ? 'bread-error' : undefined"
+            @change="errors.bread = ''"
+          >
             <option value="">Selecione o seu pão</option>
             <option v-for="item in breads" :key="item.id" :value="item.type">
               {{ item.type }}
             </option>
           </select>
+          <p v-if="errors.bread" id="bread-error" class="fieldError" role="alert">
+            {{ errors.bread }}
+          </p>
         </div>
         <div class="field">
           <label for="meat">Carne</label>
-          <select id="meat" v-model="meat" class="control" name="meat">
+          <select
+            id="meat"
+            v-model="meat"
+            class="control"
+            name="meat"
+            required
+            :aria-invalid="errors.meat ? 'true' : undefined"
+            :aria-describedby="errors.meat ? 'meat-error' : undefined"
+            @change="errors.meat = ''"
+          >
             <option value="">Selecione sua carne</option>
             <option v-for="item in meats" :key="item.id" :value="item.type">
               {{ item.type }}
             </option>
           </select>
+          <p v-if="errors.meat" id="meat-error" class="fieldError" role="alert">
+            {{ errors.meat }}
+          </p>
         </div>
       </div>
       <fieldset class="field optionals">
@@ -43,20 +76,24 @@
           </label>
         </div>
       </fieldset>
-      <p v-if="error" class="formError" role="alert">{{ error }}</p>
-      <input type="submit" class="btn btn-lg submitBtn" value="Criar meu burger!" />
+      <p v-if="burgers.error" class="formError" role="alert">{{ burgers.error }}</p>
+      <button type="submit" class="btn btn-lg submitBtn" :disabled="burgers.submitting">
+        {{ burgers.submitting ? 'Enviando...' : 'Criar meu burger!' }}
+      </button>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { reactive, ref, nextTick, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import AppMessage from './AppMessage.vue'
 import { useIngredientsStore } from '@/stores/ingredients'
 import { useBurgersStore } from '@/stores/burgers'
 import { useMessageStore } from '@/stores/message'
 
+const router = useRouter()
 const ingredients = useIngredientsStore()
 const { breads, meats, optionals: optionalsData } = storeToRefs(ingredients)
 const burgers = useBurgersStore()
@@ -67,14 +104,23 @@ const bread = ref('')
 const meat = ref('')
 const optionals = ref<string[]>([])
 
-const error = ref('')
+const errors = reactive({ name: '', bread: '', meat: '' })
+
+function validate(): string | null {
+  errors.name = name.value.trim() ? '' : 'Informe o nome do cliente.'
+  errors.bread = bread.value ? '' : 'Selecione o pão.'
+  errors.meat = meat.value ? '' : 'Selecione a carne.'
+  const first = (['name', 'bread', 'meat'] as const).find((k) => errors[k])
+  return first ?? null
+}
 
 async function createBurger() {
-  if (!name.value.trim() || !bread.value || !meat.value) {
-    error.value = 'Preencha o nome, o pão e a carne.'
+  const firstInvalid = validate()
+  if (firstInvalid) {
+    await nextTick()
+    document.getElementById(firstInvalid)?.focus()
     return
   }
-  error.value = ''
   const ok = await burgers.createBurger({
     name: name.value.trim(),
     meat: meat.value,
@@ -86,6 +132,7 @@ async function createBurger() {
     meat.value = ''
     bread.value = ''
     optionals.value = []
+    await router.push({ name: 'requests' })
   }
 }
 
@@ -162,6 +209,7 @@ onMounted(ingredients.fetchIngredients)
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
+.fieldError,
 .formError {
   padding: 0.625rem 0.875rem;
   border-radius: 0.75rem;
@@ -169,6 +217,10 @@ onMounted(ingredients.fetchIngredients)
   color: var(--destructive);
   background: color-mix(in oklch, var(--destructive) 10%, transparent);
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--destructive) 30%, transparent);
+}
+
+.fieldError {
+  margin-top: 0.375rem;
 }
 
 .submitBtn {

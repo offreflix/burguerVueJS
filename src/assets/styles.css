@@ -1,10 +1,10 @@
 /* Visual inspirado no sbn-spacestation: tokens oklch, tema claro/escuro,
    Space Grotesk (títulos), IBM Plex Sans (texto) e Geist Mono (rótulos). */
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/600.css';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/geist-mono/500.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/geist-mono/latin-500.css';
 
 :root {
   --background: oklch(1 0 0);
@@ -75,6 +75,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -91,8 +92,26 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.control:focus-visible {
+  outline-offset: 0;
+}
+
+:root.dark :focus-visible {
+  outline-color: oklch(0.75 0.15 277);
+}
+
+/* chip selecionado: garante contraste do texto */
+:root.dark .chip input:checked + span {
+  color: oklch(0.82 0.11 277);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* ---------- layout ---------- */

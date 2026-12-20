@@ -2,25 +2,46 @@
   <section class="hero">
     <div class="dot-grid" aria-hidden="true"></div>
     <div class="heroText enter">
-      <span class="eyebrow">Hamburgueria espacial</span>
-      <h1>Make Your Burger</h1>
+      <span class="eyebrow">{{ APP_TAGLINE }}</span>
+      <h1>{{ APP_NAME }}</h1>
       <p>
         Escolha o pão, a carne e os opcionais e acompanhe cada pedido da cozinha até a entrega, tudo
         em um só lugar.
       </p>
       <div class="actions">
-        <a href="#montar" class="btn btn-lg">Montar meu burger</a>
+        <a href="#montar" class="btn btn-lg" @click.prevent="scrollToBuilder">Montar meu burger</a>
         <router-link to="/requests" class="btn btn-lg ghost">Ver pedidos</router-link>
       </div>
     </div>
     <div class="heroImage card enter">
-      <img src="/img/burger.jpg" alt="Hambúrguer artesanal" />
+      <picture>
+        <source :srcset="BURGER_WEBP" type="image/webp" />
+        <img
+          :src="BURGER_JPG"
+          alt="Hambúrguer artesanal"
+          width="800"
+          height="600"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
       <div class="card-accent" aria-hidden="true"></div>
     </div>
   </section>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { APP_NAME, APP_TAGLINE, BURGER_JPG, BURGER_WEBP } from '@/config'
+
+function scrollToBuilder() {
+  const el = document.getElementById('montar')
+  if (!el) return
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
+}
+</script>
 
 <style scoped>
 .hero {
@@ -75,6 +96,12 @@
 
 .heroImage {
   aspect-ratio: 4 / 3;
+}
+
+.heroImage picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .heroImage img {

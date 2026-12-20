@@ -1,11 +1,13 @@
 <template>
   <footer class="footer">
     <span class="eyebrow">Estação espacial</span>
-    <p>Make Your Burger &copy; {{ new Date().getFullYear() }}</p>
+    <p>{{ APP_NAME }} &copy; {{ new Date().getFullYear() }}</p>
   </footer>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { APP_NAME } from '@/config'
+</script>
 
 <style scoped>
 .footer {
